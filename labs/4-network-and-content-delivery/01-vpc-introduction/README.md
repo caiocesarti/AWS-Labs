@@ -1,46 +1,46 @@
 <div align="right">
-  <a href="./README-en.md">ðŸ‡ºðŸ‡¸ English</a> |
-  <a href="./README.md">ðŸ‡§ðŸ‡· PortuguÃªs</a>
+  <a href="./README-en.md">🇺🇸 English</a> |
+  <a href="./README.md">🇧🇷 Português</a>
 </div>
 
-# Lab 01 â€” IntroduÃ§Ã£o ao Amazon Virtual Private Cloud (VPC)
+# Lab 01 — Introdução ao Amazon Virtual Private Cloud (VPC)
 
-## ðŸš€ Resumo
-Mensageria AssÃ­ncrona e ResiliÃªncia DistribuÃ­da: Neste laboratÃ³rio, implementei os fundamentos da infraestrutura de nuvem: Redes Virtuais Privadas. Provisonei uma **Amazon VPC** isolada logicamente, segmentando o ambiente em Sub-redes PÃºblicas (Web/Proxy) e Privadas (Bancos de Dados). Configurei camadas granulares de conectividade atravÃ©s de um **Internet Gateway (IGW)**, tabelas de roteamento (*Route Tables*) e um **NAT Gateway** dedicado para garantir acesso seguro e unidirecional Ã  internet sem expor o backend interno.
-
----
-
-## ðŸ’¼ Caso de Uso Real
-- **IndÃºstria:** Setor BancÃ¡rio / SaÃºde Digital (HealthTech)
-- **Problema:** Um hospital implanta seu sistema de prontuÃ¡rios eletrÃ´nicos na AWS. Contudo, ao subirem os servidores web e de banco de dados na mesma rede pÃºblica padrÃ£o, cibercriminosos interceptam portas expostas e iniciam ataques de *Brute Force*, comprometendo instÃ¢ncias vulnerÃ¡veis.
-- **SoluÃ§Ã£o:** Reengenharia orientada por fragmentaÃ§Ã£o de rede (*Network Segmentation*). Roteei o trÃ¡fego via uma Amazon VPC customizada. Empurrei os componentes crÃ­ticos para dentro de *Sub-redes Privadas*, tornando a alocaÃ§Ã£o de IPs pÃºblicos impossÃ­vel. Como instÃ¢ncias privadas precisam baixar pacotes da internet sem serem acessadas de fora, estruturei um *NAT Gateway* ancorado numa *Sub-rede PÃºblica*. Essa infraestrutura consolida camadas de defesa protegendo os dados.
+## 🚀 Resumo
+Mensageria Assíncrona e Resiliência Distribuída: Neste laboratório, implementei os fundamentos da infraestrutura de nuvem: Redes Virtuais Privadas. Provisonei uma **Amazon VPC** isolada logicamente, segmentando o ambiente em Sub-redes Públicas (Web/Proxy) e Privadas (Bancos de Dados). Configurei camadas granulares de conectividade através de um **Internet Gateway (IGW)**, tabelas de roteamento (*Route Tables*) e um **NAT Gateway** dedicado para garantir acesso seguro e unidirecional à internet sem expor o backend interno.
 
 ---
 
-## ðŸŽ¯ Objetivos de Aprendizado
+## 💼 Caso de Uso Real
+- **Indústria:** Setor Bancário / Saúde Digital (HealthTech)
+- **Problema:** Um hospital implanta seu sistema de prontuários eletrônicos na AWS. Contudo, ao subirem os servidores web e de banco de dados na mesma rede pública padrão, cibercriminosos interceptam portas expostas e iniciam ataques de *Brute Force*, comprometendo instâncias vulneráveis.
+- **Solução:** Reengenharia orientada por fragmentação de rede (*Network Segmentation*). Roteei o tráfego via uma Amazon VPC customizada. Empurrei os componentes críticos para dentro de *Sub-redes Privadas*, tornando a alocação de IPs públicos impossível. Como instâncias privadas precisam baixar pacotes da internet sem serem acessadas de fora, estruturei um *NAT Gateway* ancorado numa *Sub-rede Pública*. Essa infraestrutura consolida camadas de defesa protegendo os dados.
+
+---
+
+## 🎯 Objetivos de Aprendizado
 
 - Instanciar a infraestrutura de redes configurando uma Amazon VPC isolada via modelo CIDR Base (Ex: `10.0.0.0/16`).
-- Isolar a aplicaÃ§Ã£o distribuindo componentes em sub-redes **PÃºblicas** e **Privadas** estrategicamente.
-- Decodificar e operar a entrada e saÃ­da atrelando o **Internet Gateway (IGW)**.
-- Mapear caminhos direcionando solicitaÃ§Ãµes atravÃ©s da bifurcaÃ§Ã£o em **Tabelas de Roteamento (Route Tables)**.
-- Habilitar conectividade reversa mascarando identidades privadas usando o trÃ¡fego de um **NAT Gateway**.
-- Contrastar restriÃ§Ãµes transacionais pontuais cruzando perÃ­metros por **Network ACLs** e **Security Groups**.
+- Isolar a aplicação distribuindo componentes em sub-redes **Públicas** e **Privadas** estrategicamente.
+- Decodificar e operar a entrada e saída atrelando o **Internet Gateway (IGW)**.
+- Mapear caminhos direcionando solicitações através da bifurcação em **Tabelas de Roteamento (Route Tables)**.
+- Habilitar conectividade reversa mascarando identidades privadas usando o tráfego de um **NAT Gateway**.
+- Contrastar restrições transacionais pontuais cruzando perímetros por **Network ACLs** e **Security Groups**.
 
 ---
 
-## ðŸ› ï¸ ServiÃ§os AWS Utilizados
+## 🛠️ Serviços AWS Utilizados
 
-| ServiÃ§o              | Papel no Lab                                                                                    |
+| Serviço              | Papel no Lab                                                                                    |
 | -------------------- | ----------------------------------------------------------------------------------------------- |
-| **Amazon VPC**       | A rede inteiramente customizÃ¡vel que emula um *Data Center* privativo.                          |
-| **VPC Subnets**      | Matrizes segmentando blocos estruturados de IP por nÃ­vel de acesso (PÃºblico/Privado).           |
-| **Internet Gateway** | Ponte garantindo comunicaÃ§Ãµes essenciais conectando a nuvem Ã  grande rede pÃºblica.              |
-| **NAT Gateway**      | Dispositivo que providencia exclusivamente saÃ­da de requisiÃ§Ãµes originadas nas redes fechadas.  |
-| **Route Tables**     | Roteadores virtuais que ditam o escoamento direcionando qual trÃ¡fego escaparÃ¡ por quais pontes. |
+| **Amazon VPC**       | A rede inteiramente customizável que emula um *Data Center* privativo.                          |
+| **VPC Subnets**      | Matrizes segmentando blocos estruturados de IP por nível de acesso (Público/Privado).           |
+| **Internet Gateway** | Ponte garantindo comunicações essenciais conectando a nuvem à grande rede pública.              |
+| **NAT Gateway**      | Dispositivo que providencia exclusivamente saída de requisições originadas nas redes fechadas.  |
+| **Route Tables**     | Roteadores virtuais que ditam o escoamento direcionando qual tráfego escapará por quais pontes. |
 
 ---
 
-## ðŸ—ï¸ Arquitetura da SoluÃ§Ã£o
+## 🏗️ Arquitetura da Solução
 
 <div align="center">
   <img src="./assets/Diagrama-1.png" alt="Diagrama de Infraestrutura - Parte 1" width="700">
@@ -60,75 +60,75 @@ Mensageria AssÃ­ncrona e ResiliÃªncia DistribuÃ­da: Neste laboratÃ³rio, 
 
 ---
 
-## ðŸ–¥ï¸ Etapas do LaboratÃ³rio
+## 🖥️ Etapas do Laboratório
 
-### 1. ðŸ“‹ LanÃ§amento Controlado via VPC Wizard
-- **AÃ§Ã£o:** CriaÃ§Ã£o assistida da topologia base.
-- **ConfiguraÃ§Ãµes Vitais:**
-  - IdentificaÃ§Ã£o (Tag): `Lab-vpc`
+### 1. 📋 Lançamento Controlado via VPC Wizard
+- **Ação:** Criação assistida da topologia base.
+- **Configurações Vitais:**
+  - Identificação (Tag): `Lab-vpc`
   - Bloco CIDR Mestre IPv4: `10.0.0.0/16`
-  - NÃºmero de Zonas de Disponibilidade (AZs): `1`
-  - Quantidade de *Subnets PÃºblicas*: `1` (CIDR: `10.0.25.0/24`)
+  - Número de Zonas de Disponibilidade (AZs): `1`
+  - Quantidade de *Subnets Públicas*: `1` (CIDR: `10.0.25.0/24`)
   - Quantidade de *Subnets Privadas*: `1` (CIDR: `10.0.50.0/24`)
-- **AÃ§Ã£o:** Provisionei a arquitetura de forma assistida para garantir a correta topologia. A AWS alocou o `Internet Gateway (IGW)` e injetou as instÃ¢ncias de `NAT Gateway` em uma Ãºnica operaÃ§Ã£o, otimizando a configuraÃ§Ã£o manual.
+- **Ação:** Provisionei a arquitetura de forma assistida para garantir a correta topologia. A AWS alocou o `Internet Gateway (IGW)` e injetou as instâncias de `NAT Gateway` em uma única operação, otimizando a configuração manual.
 
-### 2. ðŸ” InspeÃ§Ã£o Arquitetural (Componentes Isolados)
-- **Tabelas CrÃ­ticas de Rotas (Route Tables):**
-  - Chequei o ambiente logado e validei que a *Tabela Route PÃºblica* aponta rigorosamente as saÃ­das (`0.0.0.0/0`) batendo no destino `igw-*`.
-  - Inspecionei a *Tabela Route Privada*, confirmando que os registros genÃ©ricos alteram a saÃ­da redirecionando pacotes cegamente para atravessar o dispositivo fÃ­sico `nat-*`.
-- **Muros de Fogo (Network ACLs):** Confirmei os bloqueios padronizados aplicados rigidamente nas subdivisÃµes.
+### 2. 🔍 Inspeção Arquitetural (Componentes Isolados)
+- **Tabelas Críticas de Rotas (Route Tables):**
+  - Chequei o ambiente logado e validei que a *Tabela Route Pública* aponta rigorosamente as saídas (`0.0.0.0/0`) batendo no destino `igw-*`.
+  - Inspecionei a *Tabela Route Privada*, confirmando que os registros genéricos alteram a saída redirecionando pacotes cegamente para atravessar o dispositivo físico `nat-*`.
+- **Muros de Fogo (Network ACLs):** Confirmei os bloqueios padronizados aplicados rigidamente nas subdivisões.
 
 ---
 
-## ðŸ“¸ EvidÃªncias de ExecuÃ§Ã£o
+## 📸 Evidências de Execução
 
 ### 1. Topologia Lab-VPC: Trajeto consolidado alocando e estabilizando a topologia estruturada
 <img src="./assets/vpcs-VPC-Console.png" width="100%">
 
-### 2. CIDR Mestre: Espelhamento dinÃ¢mico visualizando as configuraÃ§Ãµes do CIDR operante
+### 2. CIDR Mestre: Espelhamento dinâmico visualizando as configurações do CIDR operante
 <img src="./assets/VPC-us-west-2.png" width="100%">
 
-### 3. SegmentaÃ§Ã£o de Subnets: Listagem evidenciando a criaÃ§Ã£o das Sub-redes PÃºblicas e Privadas garantindo os perÃ­metros
+### 3. Segmentação de Subnets: Listagem evidenciando a criação das Sub-redes Públicas e Privadas garantindo os perímetros
 <img src="./assets/subnets-VPC-Console.png" width="100%">
 
-### 4. Tabelas de Roteamento: O mapeamento matemÃ¡tico isolando trÃ¡fegos com sucesso
+### 4. Tabelas de Roteamento: O mapeamento matemático isolando tráfegos com sucesso
 <img src="./assets/VPC-us-west-2-route-table.png" width="100%">
 
-### 5. NAT Gateway: Dispositivo criado com sucesso sob o domÃ­nio da Sub-rede PÃºblica
+### 5. NAT Gateway: Dispositivo criado com sucesso sob o domínio da Sub-rede Pública
 <img src="./assets/NatGateways-VPC-Console.png" width="100%">
 
-### 6. Regional Matrix: Topologia em mapa comprovando a existÃªncia fluida das tabelas e blocos
+### 6. Regional Matrix: Topologia em mapa comprovando a existência fluida das tabelas e blocos
 <img src="./assets/VPC-us-west-2-03-25.png" width="100%">
 > [!IMPORTANT]
-> IDs das sub-redes e IPs sofreram omissÃ£o visual por diretrizes de seguranÃ§a AWS.
+> IDs das sub-redes e IPs sofreram omissão visual por diretrizes de segurança AWS.
 
 ---
 
-## ðŸ’¡ Principais Aprendizados
+## 💡 Principais Aprendizados
 
-- **EstruturaÃ§Ã£o de Roteamento:** Entendi que uma "Rede PÃºblica" nÃ£o Ã© "PÃºblica" sÃ³ pelo nome; na AWS, a natureza de uma Sub-rede depende puramente da *AssociaÃ§Ã£o de Rota* (Route Table) enviando o trÃ¡fego `0.0.0.0/0` para um Internet Gateway (IGW).
-- **Escudo NAT:** Confirmei na prÃ¡tica o design de redes fechadas: Meus *Bancos de Dados* privados conseguem atualizar softwares conectando-se Ã  internet passando dentro do NAT Gateway, entretanto jamais podem ser encontrados ou atacados diretamente da internet por IPs externos.
+- **Estruturação de Roteamento:** Entendi que uma "Rede Pública" não é "Pública" só pelo nome; na AWS, a natureza de uma Sub-rede depende puramente da *Associação de Rota* (Route Table) enviando o tráfego `0.0.0.0/0` para um Internet Gateway (IGW).
+- **Escudo NAT:** Confirmei na prática o design de redes fechadas: Meus *Bancos de Dados* privados conseguem atualizar softwares conectando-se à internet passando dentro do NAT Gateway, entretanto jamais podem ser encontrados ou atacados diretamente da internet por IPs externos.
 
 ---
 
-## ðŸ’° ConsciÃªncia de Custos
+## 💰 Consciência de Custos
 
 | Recurso                   | Free Tier?                                                                                             | Custo Estimado |
 | ------------------------- | ------------------------------------------------------------------------------------------------------ | -------------- |
-| Amazon VPC Master         | âœ… VPCs em si e Route Tables padrÃ£o sÃ£o isentas de custos                                               | $0,00/mÃªs      |
-| Internet Gateway          | âœ… Rotas passivas estÃ¡ticas IGW sÃ£o gratuitas pela AWS                                                  | $0,00/mÃªs      |
-| **NAT Gateway**           | âŒ Processadores fÃ­sicos englobados faturam taxa global horÃ¡ria ($0,045/h fixos + $0,045/GB processado) | **~$1,08/Dia** |
-| **Total Estimativo Fixo** |                                                                                                        | **$32,40/MÃªs** |
+| Amazon VPC Master         | ✅ VPCs em si e Route Tables padrão são isentas de custos                                               | $0,00/mês      |
+| Internet Gateway          | ✅ Rotas passivas estáticas IGW são gratuitas pela AWS                                                  | $0,00/mês      |
+| **NAT Gateway**           | ❌ Processadores físicos englobados faturam taxa global horária ($0,045/h fixos + $0,045/GB processado) | **~$1,08/Dia** |
+| **Total Estimativo Fixo** |                                                                                                        | **$32,40/Mês** |
 
 > [!CAUTION]  
-> O **NAT Gateway** queima bilhetagem AWS incessantemente por hora, mesmo que vocÃª nÃ£o esteja operando nada. Criei o hÃ¡bito mecÃ¢nico de excluÃ­-los apÃ³s cada laboratÃ³rio de rede, junto aos Elastic IPs "Ã³rfÃ£os" deixados pelo aparelho, pois nÃ£o sÃ£o cobertos pela camada gratuita estendida.
+> O **NAT Gateway** queima bilhetagem AWS incessantemente por hora, mesmo que você não esteja operando nada. Criei o hábito mecânico de excluí-los após cada laboratório de rede, junto aos Elastic IPs "órfãos" deixados pelo aparelho, pois não são cobertos pela camada gratuita estendida.
 
 ---
 
-## ðŸ·ï¸ CompetÃªncias Demonstradas
+## 🏷️ Competências Demonstradas
 
-`VPC` `Subnets` `NAT Gateway` `Internet Gateway` `Route Tables` `Multi-AZ` `Network ACLs` `Security Groups` `Network Segmentation` `ðŸŸ¢ Fundamental`
+`VPC` `Subnets` `NAT Gateway` `Internet Gateway` `Route Tables` `Multi-AZ` `Network ACLs` `Security Groups` `Network Segmentation` `🟢 Fundamental`
 
 ---
 
-[â† Voltar ao Ã­ndice](../../../README.md)
+[← Voltar ao índice](../../../README.md)

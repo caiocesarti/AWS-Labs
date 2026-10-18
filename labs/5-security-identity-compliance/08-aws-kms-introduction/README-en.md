@@ -1,23 +1,23 @@
 <div align="right">
-  <a href="./README-en.md">ðŸ‡ºðŸ‡¸ English</a> |
-  <a href="./README.md">ðŸ‡§ðŸ‡· PortuguÃªs</a>
+  <a href="./README-en.md">🇺🇸 English</a> |
+  <a href="./README.md">🇧🇷 Português</a>
 </div>
 
-# Lab 08 â€” Introduction to AWS Key Management Service (KMS)
+# Lab 08 — Introduction to AWS Key Management Service (KMS)
 
-## ðŸš€ Summary
+## 🚀 Summary
 Controlled Encryption and Traceable Compliance. In this lab, I explored the foundations of **AWS KMS** to protect data at rest. I configured the full lifecycle of a symmetric key (Customer Managed Key), from provisioning to usage monitoring via CloudTrail. I implemented SSE-KMS encryption on S3 buckets, ensuring that only authenticated users with specific permissions could decipher the stored files.
 
 ---
 
-## ðŸ’¼ Real-World Use Case
+## 💼 Real-World Use Case
 - **Industry:** Healthcare (Hospitals and Insurance)
 - **Problem:** A medical records system stored confidential exams in S3 using basic AWS encryption. A compliance audit (HIPAA/GDPR) failed the system because the company had no control over who held the keys and no detailed audit record showing who viewed each exam individually.
 - **Solution:** I implemented a **Customer Managed Key (CMK)**. Now, all exam uploads use SSE-KMS linked to this key. This means that besides S3 permission, a doctor must have explicit permission in the KMS Key Policy. Every time an exam is downloaded and decrypted, **AWS CloudTrail** records a `Decrypt` event, providing the exact forensic proof of who accessed sensitive patient data, ensuring full regulatory compliance.
 
 ---
 
-## ðŸŽ¯ Learning Objectives
+## 🎯 Learning Objectives
 
 - Create and manage **Customer Managed Keys (CMKs)** with symmetric algorithms.
 - Configure **Key Policies** to separate the roles of Key Administrator and Key User.
@@ -28,7 +28,7 @@ Controlled Encryption and Traceable Compliance. In this lab, I explored the foun
 
 ---
 
-## ðŸ› ï¸ AWS Services Used
+## 🛠️ AWS Services Used
 
 | Service | Task Role |
 |---------|-----------|
@@ -38,7 +38,7 @@ Controlled Encryption and Traceable Compliance. In this lab, I explored the foun
 
 ---
 
-## ðŸ—ï¸ Encryption Pipeline Architecture
+## 🏗️ Encryption Pipeline Architecture
 
 <div align="center">
   <img src="./assets/architecture-aws-kms-introduction.drawio.png" alt="Encryption Pipeline Architecture" width="700">
@@ -46,24 +46,24 @@ Controlled Encryption and Traceable Compliance. In this lab, I explored the foun
 
 ---
 
-## ðŸ–¥ï¸ Lab Steps
+## 🖥️ Lab Steps
 
-### 1. âš™ï¸ Symmetric Key Creation (CMK)
+### 1. ⚙️ Symmetric Key Creation (CMK)
 - **Action:** I created the `myFirstKey` in the KMS dashboard.
 - **Configuration:** I defined my user as an Administrator (can manage the key) and as a User (can use the key to encrypt/decrypt). This separation is vital in real companies to prevent the IT team from "snooping" on protected data.
 
-### 2. ðŸ›¡ï¸ Secure S3 Upload
+### 2. 🛡️ Secure S3 Upload
 - **Action:** I uploaded an image to an S3 bucket.
 - **Configuration:** During the upload, I changed the default encryption to **SSE-KMS** and selected the `myFirstKey`. The file was saved at rest already encrypted with my custom security layer.
 
-### 3. ðŸ” Failure Testing and Auditing
+### 3. 🔍 Failure Testing and Auditing
 - **Action:** I attempted to access the file via a public link by adjusting the object's ACL.
 - **Result:** The link failed with a signature error ("Signature Version 4 required"). This proves that even with public S3 access, KMS blocks anyone who lacks the decryption key.
 - **Auditing:** I accessed CloudTrail and located the `Decrypt` event. The log displayed my user, the exact timestamp, and the key used, closing the audit cycle.
 
 ---
 
-## ðŸ“¸ Execution Evidences
+## 📸 Execution Evidences
 
 ### 1. Key Configuration: Custom key (Customer Managed Key) active and configured in the console
 <img src="./assets/KMS.png" width="100%">
@@ -83,7 +83,7 @@ Controlled Encryption and Traceable Compliance. In this lab, I explored the foun
 ### 6. Key Permissions: Control panel for key permissions (Admins vs. Users)
 <img src="./assets/Key-remove.png" width="100%">
 
-## ðŸ’¡ Key Learnings
+## 💡 Key Learnings
 
 - **Key Policies vs. IAM Policies:** I learned that having "AdministratorAccess" in IAM doesn't automatically grant access to a KMS key if it has a restrictive policy. KMS has its own "wall" of permissions.
 - **Mandatory Signature:** Files protected by KMS require the application to use valid temporary tokens (SigV4). This effectively kills attacks from leaked internet links.
@@ -91,21 +91,21 @@ Controlled Encryption and Traceable Compliance. In this lab, I explored the foun
 
 ---
 
-## ðŸ’° Cost Awareness
+## 💰 Cost Awareness
 
 | Resource | Free Tier? | Estimated Cost |
 |----------|-----------|----------------|
-| AWS KMS (Custom Key) | âŒ Monthly fee for active keys | ~$1.00/month |
-| Amazon S3 (Storage) | âœ… Included in Free Tier | $0.00 |
+| AWS KMS (Custom Key) | ❌ Monthly fee for active keys | ~$1.00/month |
+| Amazon S3 (Storage) | ✅ Included in Free Tier | $0.00 |
 
-> âš ï¸ **Important Warning:** I scheduled the KMS key for deletion immediately after the lab. AWS imposes a minimum 7-day waiting period before a key is permanently deleted to prevent accidental data loss.
-
----
-
-## ðŸ·ï¸ Competencies Demonstrated
-
-`AWS KMS` `Customer Managed Keys` `SSE-KMS` `S3 Encryption` `AWS CloudTrail` `Signature V4` `ðŸŸ¡ Intermediate`
+> ⚠️ **Important Warning:** I scheduled the KMS key for deletion immediately after the lab. AWS imposes a minimum 7-day waiting period before a key is permanently deleted to prevent accidental data loss.
 
 ---
 
-[â† Return to Index](../../../README-en.md)
+## 🏷️ Competencies Demonstrated
+
+`AWS KMS` `Customer Managed Keys` `SSE-KMS` `S3 Encryption` `AWS CloudTrail` `Signature V4` `🟡 Intermediate`
+
+---
+
+[← Return to Index](../../../README-en.md)

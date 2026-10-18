@@ -1,23 +1,23 @@
 <div align="right">
-  <a href="./README-en.md">ðŸ‡ºðŸ‡¸ English</a> |
-  <a href="./README.md">ðŸ‡§ðŸ‡· PortuguÃªs</a>
+  <a href="./README-en.md">🇺🇸 English</a> |
+  <a href="./README.md">🇧🇷 Português</a>
 </div>
 
-# Lab 07 â€” Performing a Basic Audit of your AWS Environment
+# Lab 07 — Performing a Basic Audit of your AWS Environment
 
-## ðŸš€ Summary
+## 🚀 Summary
 Security Posture Validation and Compliance Auditing. In this lab, I conducted a deep dive into extracting security evidence and network controls. I simulated the actions of a security analyst, covering identity verification via the IAM Simulator, evaluation of firewall rules (Security Groups), checking network ACLs (VPC NACLs), and forensic analysis through CloudTrail logs stored in S3.
 
 ---
 
-## ðŸ’¼ Real-World Use Case
+## 💼 Real-World Use Case
 - **Industry:** Governance, Risk, and Compliance (GRC)
 - **Problem:** A fintech investment fund initiated a technical audit (Due Diligence) of a startup before an acquisition. They needed proof that critical databases were not exposed to the public internet and that developers lacked the permissions to delete production resources on their own.
 - **Solution:** As the cloud architect, I led the technical audit by providing formal evidence. I used the **IAM Policy Simulator** to prove that the `User-1` account is restricted from deleting groups or databases. I mapped the **Security Groups** and **VPC NACLs** to witness that only specific management ports are open. Finally, I extracted raw **AWS CloudTrail** logs directly from S3 to show the complete history of account actions, ensuring the transparency and security required by the buyers.
 
 ---
 
-## ðŸŽ¯ Learning Objectives
+## 🎯 Learning Objectives
 
 - Consolidate evidence extraction by analyzing user permissions in **AWS IAM**.
 - Validate security blockages in real-time using the **IAM Policy Simulator**.
@@ -28,7 +28,7 @@ Security Posture Validation and Compliance Auditing. In this lab, I conducted a 
 
 ---
 
-## ðŸ› ï¸ AWS Services Used
+## 🛠️ AWS Services Used
 
 | Service | Task Role |
 |---------|-----------|
@@ -40,7 +40,7 @@ Security Posture Validation and Compliance Auditing. In this lab, I conducted a 
 
 ---
 
-## ðŸ—ï¸ Architectural Audit Validation Scope
+## 🏗️ Architectural Audit Validation Scope
 
 <div align="center">
   <img src="./assets/architecture-aws-basic-audit.drawio.png" alt="Network and Identity Audit Architecture" width="700">
@@ -48,22 +48,22 @@ Security Posture Validation and Compliance Auditing. In this lab, I conducted a 
 
 ---
 
-## ðŸ–¥ï¸ Lab Steps
+## 🖥️ Lab Steps
 
-### 1. âš™ï¸ Identity Audit (IAM)
+### 1. ⚙️ Identity Audit (IAM)
 - **Action:** I evaluated the restrictions of the `user-1` profile. Instead of manually reviewing hundreds of lines of JSON, I processed a simulator test to confirm the user receives a "Denied" status when attempting to delete resources, proving the policies' effectiveness.
 
-### 2. ðŸ›¡ï¸ Firewall and Network Audit (VPC/EC2)
+### 2. 🛡️ Firewall and Network Audit (VPC/EC2)
 - **Action:** I inspected Security Groups to ensure sensitive protocols (like SSH) were restricted to authorized company IPs.
 - **Validation:** I verified the VPC NACLs to witness a second, stateless defense layer that prevents unauthorized outbound traffic, reinforcing database isolation.
 
-### 3. ðŸ” Forensic Log Extraction (S3/CloudTrail)
+### 3. 🔍 Forensic Log Extraction (S3/CloudTrail)
 - **Action:** I manually recovered the `.json.gz` files stored in the S3 audit bucket.
 - **Analysis:** I opened the raw files to validate the origin (IP, user, and timestamp) of API calls, generating the final report that proves full traceability of the environment.
 
 ---
 
-## ðŸ“¸ Execution Evidences
+## 📸 Execution Evidences
 
 ### 1. Identity Audit: Restriction validation via IAM Policy Simulator
 <img src="./assets/IAM-Policy-Simulator.png" width="100%">
@@ -89,7 +89,7 @@ Security Posture Validation and Compliance Auditing. In this lab, I conducted a 
 ### 7. Forensic Storage: Raw and compressed logs saved in S3
 <img src="./assets/logs-S3-bucket-S3.png" width="100%">
 
-## ðŸ’¡ Key Learnings
+## 💡 Key Learnings
 
 - **Defense in Depth:** I learned that a strong Security Group does not replace the need for a solid NACL. If a human error opens the server firewall, the network rule (VPC) still provides a safety net.
 - **Traceability is Crucial:** Without immutable logs in S3, investigations into "who deleted what" are built on assumptions. CloudTrail provides the irrefutable proof required for legal compliance.
@@ -97,20 +97,20 @@ Security Posture Validation and Compliance Auditing. In this lab, I conducted a 
 
 ---
 
-## ðŸ’° Cost Awareness
+## 💰 Cost Awareness
 
 | Resource | Free Tier? | Estimated Cost |
 |----------|-----------|----------------|
-| IAM Policy Simulator | âœ… Free | $0.00 |
-| AWS CloudTrail | âœ… First trail is free | $0.00 |
-| Amazon VPC | âœ… Network configuration is free | $0.00 |
+| IAM Policy Simulator | ✅ Free | $0.00 |
+| AWS CloudTrail | ✅ First trail is free | $0.00 |
+| Amazon VPC | ✅ Network configuration is free | $0.00 |
 
 ---
 
-## ðŸ·ï¸ Competencies Demonstrated
+## 🏷️ Competencies Demonstrated
 
-`IAM Policy Simulator` `VPC NACL` `Security Groups` `AWS CloudTrail` `Security Auditing` `S3 Log Analytics` `ðŸŸ¡ Intermediate`
+`IAM Policy Simulator` `VPC NACL` `Security Groups` `AWS CloudTrail` `Security Auditing` `S3 Log Analytics` `🟡 Intermediate`
 
 ---
 
-[â† Return to Index](../../../README-en.md)
+[← Return to Index](../../../README-en.md)

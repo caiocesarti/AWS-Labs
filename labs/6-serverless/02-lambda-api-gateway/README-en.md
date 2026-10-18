@@ -1,23 +1,23 @@
 <div align="right">
-  <a href="./README-en.md">ðŸ‡ºðŸ‡¸ English</a> |
-  <a href="./README.md">ðŸ‡§ðŸ‡· PortuguÃªs</a>
+  <a href="./README-en.md">🇺🇸 English</a> |
+  <a href="./README.md">🇧🇷 Português</a>
 </div>
 
-# Lab 02 â€” API Gateway Stages & Lambda Aliases
+# Lab 02 — API Gateway Stages & Lambda Aliases
 
-## ðŸš€ Summary
+## 🚀 Summary
 Serverless DevOps and Blue/Green Deployment: In this lab, I implemented secure code update strategies using **AWS Lambda** and **Amazon API Gateway**. I configured the use of immutable **Versions** and **Aliases** (PROD/DEV) to control the application lifecycle. Additionally, I used **Stage Variables** in API Gateway to route traffic dynamically, allowing a single API to point to different Lambda versions depending on the URL accessed, ensuring zero-downtime deployments and safe testing in development environments.
 
 ---
 
-## ðŸ’¼ Real-World Use Case
+## 💼 Real-World Use Case
 - **Industry:** Software Engineering and Microservices
 - **Problem:** In a banking system project, developers were updating the same Lambda function used by live production customers. A poorly tested change crashed the payment service for hours because there was no separation between development work and stable production code.
 - **Solution:** I restructured the deployment flow. Now, the Lambda has a frozen version ("version 1") associated with a **PROD Alias**. The API Gateway has two Stages: `/production` and `/development`. I configured a Stage Variable called `lambdaAlias`. When a customer accesses `/production`, the API uses this variable to call the `PROD` (stable) Alias. When a developer accesses `/development`, the API calls the `DEV` Alias (pointing to the latest `$LATEST` code). This completely isolates development errors from the critical production environment.
 
 ---
 
-## ðŸŽ¯ Learning Objectives
+## 🎯 Learning Objectives
 
 - Develop **AWS Lambda** functions with response logic integrated for API Gateway.
 - Create and manage immutable **Versions** of Lambda functions.
@@ -28,7 +28,7 @@ Serverless DevOps and Blue/Green Deployment: In this lab, I implemented secure c
 
 ---
 
-## ðŸ› ï¸ AWS Services Used
+## 🛠️ AWS Services Used
 
 | Service | Task Role |
 |---------|-----------|
@@ -38,7 +38,7 @@ Serverless DevOps and Blue/Green Deployment: In this lab, I implemented secure c
 
 ---
 
-## ðŸ—ï¸ Deployment Architecture (Dev/Prod)
+## 🏗️ Deployment Architecture (Dev/Prod)
 
 <div align="center">
   <img src="./assets/architecture-lambda-api-gateway.drawio.png" alt="Deployment Architecture" width="700">
@@ -46,27 +46,27 @@ Serverless DevOps and Blue/Green Deployment: In this lab, I implemented secure c
 
 ---
 
-## ðŸ–¥ï¸ Lab Steps
+## 🖥️ Lab Steps
 
-### 1. âš™ï¸ Backend Preparation (Lambda)
+### 1. ⚙️ Backend Preparation (Lambda)
 - **Action:** I created a basic Python Lambda function.
 - **Versioning:** I published "Version 1" (immutable) and created `PROD` (pointing to V1) and `DEV` (pointing to the `$LATEST` draft) Aliases.
 
-### 2. ðŸ›¡ï¸ Dynamic API Configuration
+### 2. 🛡️ Dynamic API Configuration
 - **Action:** In API Gateway, I created a `/hello` resource and a GET method.
 - **Routing:** Instead of selecting a fixed Lambda function name, I used the variable syntax: `MyFunction:${stageVariables.lambdaAlias}`. This lets the API decide which version to call at runtime.
 
-### 3. ðŸ” Stage Creation
+### 3. 🔍 Stage Creation
 - **Action:** I created two Stages: `production` and `development`.
 - **Variables:** In the `production` stage, I defined `lambdaAlias` as `PROD`. In the `development` stage, I set it to `DEV`.
 
-### 4. ðŸ§° Validation Testing
+### 4. 🧰 Validation Testing
 - **DEV Result:** When accessing the development link, I saw the draft messages I was editing in real-time.
 - **PROD Result:** When accessing the production link, the system returned only the frozen message from Version 1, proving my recent edits did not affect the stable environment.
 
 ---
 
-## ðŸ“¸ Execution Evidences
+## 📸 Execution Evidences
 
 ### 1. Creating the Lambda Function
 <img src="./assets/01-create-lambda-function.png" width="100%">
@@ -128,7 +128,7 @@ Serverless DevOps and Blue/Green Deployment: In this lab, I implemented secure c
 ### 20. Dynamic Routing Test: Production Endpoint
 <img src="./assets/20-test-result-producao.png" width="100%">
 
-## ðŸ’¡ Key Learnings
+## 💡 Key Learnings
 
 - **Versioning = Safety:** A published version never changes. This gives me the security that if something breaks in new code, I can revert the PROD Alias back to a known-good version in seconds.
 - **Power of Stage Variables:** They prevent me from having to duplicate my entire API for testing environments. Routing is handled cleanly and programmatically.
@@ -136,20 +136,20 @@ Serverless DevOps and Blue/Green Deployment: In this lab, I implemented secure c
 
 ---
 
-## ðŸ’° Cost Awareness
+## 💰 Cost Awareness
 
 | Resource | Free Tier? | Estimated Cost |
 |----------|-----------|----------------|
-| AWS Lambda | âœ… 1 Million free requests/month | $0.00 |
-| Amazon API Gateway | âœ… 1 Million calls/month (12 months) | $0.00 |
+| AWS Lambda | ✅ 1 Million free requests/month | $0.00 |
+| Amazon API Gateway | ✅ 1 Million calls/month (12 months) | $0.00 |
 | **Estimated Total** | | **$0.00** |
 
 ---
 
-## ðŸ·ï¸ Competencies Demonstrated
+## 🏷️ Competencies Demonstrated
 
-`AWS Lambda Aliases` `API Gateway Stages` `Stage Variables` `CI/CD Concepts` `Blue-Green Deployment` `Serverless` `ðŸŸ¡ Intermediate`
+`AWS Lambda Aliases` `API Gateway Stages` `Stage Variables` `CI/CD Concepts` `Blue-Green Deployment` `Serverless` `🟡 Intermediate`
 
 ---
 
-[â† Return to Index](../../../README-en.md)
+[← Return to Index](../../../README-en.md)

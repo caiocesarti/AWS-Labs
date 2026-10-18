@@ -1,23 +1,23 @@
 <div align="right">
-  <a href="./README-en.md">ðŸ‡ºðŸ‡¸ English</a> |
-  <a href="./README.md">ðŸ‡§ðŸ‡· PortuguÃªs</a>
+  <a href="./README-en.md">🇺🇸 English</a> |
+  <a href="./README.md">🇧🇷 Português</a>
 </div>
 
-# Lab 03 â€” Automation with Lambda and EventBridge (EC2 Terminator)
+# Lab 03 — Automation with Lambda and EventBridge (EC2 Terminator)
 
-## ðŸš€ Summary
+## 🚀 Summary
 Cloud Cost Governance and Automation (FinOps): In this lab, I implemented a fully automated infrastructure orchestration solution. I developed a **Python (Boto3)** script running on **AWS Lambda** to identify and terminate running EC2 instances. I configured **Amazon EventBridge** to act as a scheduler (Cron-job), triggering this routine periodically to ensure test environments do not stay on outside of business hours, eliminating unnecessary costs from idle resources.
 
 ---
 
-## ðŸ’¼ Real-World Use Case
+## 💼 Real-World Use Case
 - **Industry:** Cloud Governance and Corporate FinOps
 - **Problem:** In a QA department, developers launch dozens of EC2 instances every day for quick testing. A recurring problem was that at the end of the day or before weekends, many would forget to turn off the servers. This generated heavy charges for servers running 100% idle for days on end.
 - **Solution:** I created a "Cost Cleaner Script." I configured a Lambda with specific permissions to list and terminate instances. I used **Amazon EventBridge** to create a scheduling rule that fires every night at 8:00 PM (or every 1 minute for testing). The automation scans the region, finds running instances, and shuts them down automatically. The result was a drastic reduction in the company's monthly AWS bill, without relying on the engineers' memory.
 
 ---
 
-## ðŸŽ¯ Learning Objectives
+## 🎯 Learning Objectives
 
 - Apply the **Least Privilege** principle by creating an IAM policy that only allows `Describe` and `Terminate` for EC2 instances.
 - Develop automation scripts using the **Boto3 library (AWS SDK for Python)**.
@@ -28,7 +28,7 @@ Cloud Cost Governance and Automation (FinOps): In this lab, I implemented a full
 
 ---
 
-## ðŸ› ï¸ AWS Services Used
+## 🛠️ AWS Services Used
 
 | Service | Task Role |
 |---------|-----------|
@@ -39,7 +39,7 @@ Cloud Cost Governance and Automation (FinOps): In this lab, I implemented a full
 
 ---
 
-## ðŸ—ï¸ Cost Automation Pipeline Architecture
+## 🏗️ Cost Automation Pipeline Architecture
 
 <div align="center">
   <img src="./assets/architecture-lambda-eventbridge.drawio.png" alt="Cost Automation Pipeline Architecture" width="700">
@@ -47,29 +47,29 @@ Cloud Cost Governance and Automation (FinOps): In this lab, I implemented a full
 
 ---
 
-## ðŸ–¥ï¸ Lab Steps
+## 🖥️ Lab Steps
 
-### 1. âš™ï¸ Execution Role Creation (IAM)
+### 1. ⚙️ Execution Role Creation (IAM)
 - **Action:** I created a custom Policy with `ec2:DescribeInstances` and `ec2:TerminateInstances` permissions.
 - **Purpose:** To ensure the Lambda has the power only to shut down machines, without permission to create new resources or access other sensitive services.
 
-### 2. ðŸ›¡ï¸ Script Development (Lambda)
+### 2. 🛡️ Script Development (Lambda)
 - **Action:** I developed the code in Python 3.12 using the standard Lambda handler.
 - **Logic:** The script filters all instances with the `State` equal to `running` and extracts their `InstanceIds`. It then sends the termination command for all found IDs at once.
 - **Adjustment:** I increased the function's `Timeout` to ensure it has time to process the list if many instances exist.
-> ðŸ“„ **See source code:** [src/lambda_function.py](./src/lambda_function.py).
+> 📄 **See source code:** [src/lambda_function.py](./src/lambda_function.py).
 
-### 3. ðŸ” Schedule Configuration (EventBridge)
+### 3. 🔍 Schedule Configuration (EventBridge)
 - **Action:** I created a "Schedule" type rule in EventBridge.
 - **Expression:** I used a cron expression for a daily shutdown or a "1 minute" rate to validate the laboratory operation in real-time.
 
-### 4. ðŸ§° Practical Validation
+### 4. 🧰 Practical Validation
 - **Test:** I manually launched a "t2.micro" EC2 instance.
 - **Result:** I waited for the EventBridge trigger and watched via the EC2 console as the instance automatically shifted to the termination state, validating the automation's success.
 
 ---
 
-## ðŸ“¸ Execution Evidences
+## 📸 Execution Evidences
 
 ### 1. IAM Policies List
 <img src="./assets/01-iam-policies-list.png" width="100%">
@@ -125,7 +125,7 @@ Cloud Cost Governance and Automation (FinOps): In this lab, I implemented a full
 ### 18. Lambda Trigger Details
 <img src="./assets/18-lambda-trigger-details.png" width="100%">
 
-## ðŸ’¡ Key Learnings
+## 💡 Key Learnings
 
 - **IAM Granularity:** I learned that giving `AdministratorAccess` to a Lambda is a huge security risk. Through granular permissions, I limited the "blast radius" of any code errors.
 - **Automation vs. Manual Maintenance:** EventBridge eliminates the need to maintain dedicated script servers (such as a Jenkins server or Bastion with Crontab). It is a native, cheap, and serverless solution.
@@ -133,20 +133,20 @@ Cloud Cost Governance and Automation (FinOps): In this lab, I implemented a full
 
 ---
 
-## ðŸ’° Cost Awareness
+## 💰 Cost Awareness
 
 | Resource | Free Tier? | Estimated Cost |
 |----------|-----------|----------------|
-| AWS Lambda | âœ… 1 Million free requests/month | $0.00 |
-| Amazon EventBridge | âœ… 1 Million scheduling events/month | $0.00 |
+| AWS Lambda | ✅ 1 Million free requests/month | $0.00 |
+| Amazon EventBridge | ✅ 1 Million scheduling events/month | $0.00 |
 | **Estimated Total** | | **$0.00** |
 
 ---
 
-## ðŸ·ï¸ Competencies Demonstrated
+## 🏷️ Competencies Demonstrated
 
-`AWS Lambda` `Amazon EventBridge` `Cron Jobs` `FinOps (Cost Optimization)` `Boto3 Scripting` `EC2 Automation` `ðŸ”´ Advanced`
+`AWS Lambda` `Amazon EventBridge` `Cron Jobs` `FinOps (Cost Optimization)` `Boto3 Scripting` `EC2 Automation` `🔴 Advanced`
 
 ---
 
-[â† Return to Index](../../../README-en.md)
+[← Return to Index](../../../README-en.md)
