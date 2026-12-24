@@ -1,0 +1,8 @@
+# Default owner for the entire repository
+* @caiocesarti
+
+# Security, CI/CD, and governance controls
+/.github/ @caiocesarti
+/SECURITY.md @caiocesarti
+/scripts/ @caiocesarti
+/iac/ @caiocesarti

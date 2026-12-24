@@ -1,0 +1,31 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot
+  categories:
+    - title: "🔒 Security & DevSecOps"
+      labels:
+        - security
+        - ci
+    - title: "🚀 New AWS Labs & Features"
+      labels:
+        - enhancement
+        - feat
+    - title: "🏗️ Infrastructure as Code (Terraform)"
+      labels:
+        - iac
+    - title: "🐛 Bug Fixes & Errata"
+      labels:
+        - bug
+    - title: "📚 Documentation & Standardization"
+      labels:
+        - documentation
+    - title: "🔧 Maintenance & Dependencies"
+      labels:
+        - dependencies
+        - chore
+    - title: "Other Changes"
+      labels:
+        - "*"

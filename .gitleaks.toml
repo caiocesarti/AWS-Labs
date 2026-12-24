@@ -1,0 +1,19 @@
+title = "AWS-Labs Gitleaks Security Policy"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow documented AWS example Account IDs and sanitized placeholders"
+regexes = [
+  '''123456789012''',
+  '''<ACCOUNT_ID>''',
+  '''<UNIQUE_ID>''',
+  '''<YOUR_API_GATEWAY_URL>''',
+  '''<YOUR_CLOUDFRONT_DOMAIN>''',
+  '''<LAB_ROLE_NAME>'''
+]
+paths = [
+  '''^\.gitleaks\.toml$''',
+  '''^scripts/validate_repo\.py$'''
+]

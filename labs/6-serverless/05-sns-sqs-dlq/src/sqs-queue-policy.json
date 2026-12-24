@@ -3,25 +3,28 @@
   "Id": "__default_policy_ID",
   "Statement": [
     {
-      "Sid": "__owner_statement",
+      "Sid": "AllowAccountRootManageQueue",
       "Effect": "Allow",
       "Principal": {
         "AWS": "arn:aws:iam::123456789012:root"
       },
-      "Action": "SQS:*",
-      "Resource": "arn:aws:sqs:us-east-2:123456789012:minha-fila-principal-lab-caiocesar-20250608"
+      "Action": "sqs:*",
+      "Resource": "arn:aws:sqs:us-east-2:123456789012:order-events-queue"
     },
     {
-      "Sid": "Allow-SNS-SendMessage",
+      "Sid": "AllowSNSTopicSendMessage",
       "Effect": "Allow",
       "Principal": {
         "Service": "sns.amazonaws.com"
       },
       "Action": "sqs:SendMessage",
-      "Resource": "arn:aws:sqs:us-east-2:123456789012:minha-fila-principal-lab-caiocesar-20250608",
+      "Resource": "arn:aws:sqs:us-east-2:123456789012:order-events-queue",
       "Condition": {
         "ArnEquals": {
-          "aws:SourceArn": "arn:aws:sns:us-east-2:123456789012:meu-topico-lab-caiocesar-20250608"
+          "aws:SourceArn": "arn:aws:sns:us-east-2:123456789012:order-events-topic"
+        },
+        "StringEquals": {
+          "aws:SourceAccount": "123456789012"
         }
       }
     }

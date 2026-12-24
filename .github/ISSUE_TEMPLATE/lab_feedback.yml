@@ -1,0 +1,23 @@
+name: Architectural Feedback / Suggestion
+description: Suggest an architectural improvement, Well-Architected enhancement, or future AWS lab topic.
+title: "[Feedback]: "
+labels: ["enhancement", "documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Note: This repository is a personal AWS portfolio (read-only for external PRs), but constructive architectural feedback and lab suggestions are very welcome!
+  - type: input
+    id: lab_or_topic
+    attributes:
+      label: Lab or Topic
+      placeholder: "e.g., Add ECS Fargate lab / Improve IAM condition in Lab 03"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Feedback or Architectural Suggestion
+      description: Share context, trade-offs, or Well-Architected considerations.
+    validations:
+      required: true

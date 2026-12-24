@@ -1,25 +1,45 @@
-import json
+"""SNS-triggered inventory consumer for OrderPlaced events."""
 
-def lambda_handler(event, context):
-    """
-    Simula a atualização do estoque/inventário de produtos do e-commerce.
-    Acionado pelo SNS quando EventType == 'OrderPlaced'
-    """
-    print("### LAMBDA INVENTÁRIO INICIADA ###")
-    
-    for record in event['Records']:
-        message = json.loads(record['Sns']['Message'])
-        attributes = record['Sns']['MessageAttributes']
-        
-        print(f"Processando Pedido ID: {message.get('pedido_id')}")
-        print(f"Itens do Pedido: {message.get('itens')}")
-        print(f"Atributo SNS EventType: {attributes.get('EventType', {}).get('Value')}")
-        
-        # Simulação de lógica de negócio
-        for item in message.get('itens', []):
-            print(f"-> Verificando estoque para Produto: {item['produto_id']} | Qtd: {item['quantidade']}")
-            
+from __future__ import annotations
+
+import json
+import logging
+import os
+from typing import Any
+
+logger = logging.getLogger(__name__)
+logger.setLevel(os.environ.get("LOG_LEVEL", "INFO"))
+
+
+def lambda_handler(event: dict[str, Any], _context: Any) -> dict[str, Any]:
+    """Reserve stock for items received in SNS OrderPlaced events."""
+    processed = 0
+
+    for record in event.get("Records", []):
+        try:
+            sns_record = record["Sns"]
+            message = json.loads(sns_record.get("Message", "{}"))
+            attributes = sns_record.get("MessageAttributes", {})
+        except (KeyError, json.JSONDecodeError):
+            logger.exception("Malformed SNS payload in inventory consumer")
+            raise
+
+        event_type = attributes.get("EventType", {}).get("Value", "N/A")
+        logger.info(
+            "Inventory check | pedido_id=%s | event_type=%s",
+            message.get("pedido_id"),
+            event_type,
+        )
+
+        for item in message.get("itens", []):
+            logger.info(
+                "Checking stock | produto_id=%s | quantidade=%s",
+                item.get("produto_id"),
+                item.get("quantidade"),
+            )
+        processed += 1
+
     return {
-        'statusCode': 200,
-        'body': json.dumps('Inventário Processado com Sucesso!')
+        "statusCode": 200,
+        "body": json.dumps({"message": "Inventory processed", "processed": processed}),
     }

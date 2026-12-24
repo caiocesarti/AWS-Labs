@@ -5,12 +5,18 @@
 
 # Lab 02 — AWS Security Token Service (STS)
 
+![Domain](https://img.shields.io/badge/Domain-Security%20%26%20Compliance-FF9900?style=flat-square&logo=amazonaws&logoColor=white)
+![Level](https://img.shields.io/badge/Level-Fundamental-22C55E?style=flat-square)
+![Type](https://img.shields.io/badge/Type-Hands--On%20%2B%20Script-232F3E?style=flat-square)
+
 ## 🚀 Resumo
+
 Gestão de Identidade Dinâmica. Neste laboratório, demonstrei a implementação de credenciais temporárias utilizando o pacote **AWS STS (Security Token Service)** e **Boto3 (Python)**. Substituí o uso de chaves permanentes por um processo onde o código assume uma **IAM Role** de acesso restrito (`AssumeRole`), recebendo chaves válidas por apenas 1 hora para operações seguras no Amazon S3.
 
 ---
 
 ## 💼 Caso de Uso Real
+
 - **Indústria:** Automação Cloud e Integração de Sistemas
 - **Problema:** Um script de automação precisava ler dados de um bucket S3 diariamente. O administrador gerou um par de chaves fixas (Access Key / Secret Key), mas o desenvolvedor as deixou expostas em um repositório público do GitHub. Horas depois, as chaves foram usadas para vazar toda a base de dados da empresa.
 - **Solução:** Reformulei a arquitetura para forçar o uso de Credenciais Temporárias. Criei um script Python que utiliza o `AssumeRole` do AWS STS. O usuário que executa o script não tem permissão de leitura no S3, apenas a permissão para assumir uma Role específica. O código solicita acesso ao STS, recebe chaves temporárias que autorizam a leitura no S3 por tempo limitado e executa a tarefa. Mesmo se essas chaves vazarem, elas expiram sozinhas em minutos, neutralizando ataques sem necessidade de intervenção humana.
@@ -37,18 +43,50 @@ Gestão de Identidade Dinâmica. Neste laboratório, demonstrei a implementaçã
 
 ---
 
+## 🏗️ Arquitetura da Solução
+
+```mermaid
+sequenceDiagram
+    participant Principal as IAM Principal / Script
+    participant STS as AWS STS
+    participant Role as Target IAM Role (Trust Policy)
+    participant S3 as Scoped AWS Resource
+
+    Principal->>STS: sts:AssumeRole(RoleArn, DurationSeconds)
+    STS->>Role: Validate Trust Policy & Conditions
+    STS-->>Principal: Temporary AccessKey + Secret + SessionToken
+    Principal->>S3: API Call with Ephemeral Env Credentials
+    S3-->>Principal: Authorized Response (Expires Automatically)
+```
+
+---
+
+## 🔒 Segurança & Well-Architected
+
+- **Controles aplicados no lab:**
+  - Eliminação de credenciais estáticas permanentes em favor de tokens efêmeros via `sts:AssumeRole`.
+  - Script [src/assume_role.py](./src/assume_role.py) emite comandos `export AWS_*` efêmeros (sem gravar segredos em `~/.aws/credentials`), valida duração (900–43200s) e oferece modo `--format summary` mascarado.
+- **Endurecimento para produção (Production Hardening):**
+  - Exigir `sts:ExternalId` (prevenção de *Confused Deputy*) e `aws:MultiFactorAuthPresent` na Trust Policy para roles cross-account.
+  - Utilizar **endpoints STS regionais** (ex.: `sts.us-east-1.amazonaws.com`) e usar **OIDC Federation** em pipelines CI/CD em vez de chaves IAM.
+
+---
+
 ## 🖥️ Etapas do Laboratório
 
 ### 1. ⚙️ Configuração de Usuário e Role (IAM)
+
 - **Ação:** Criei o usuário "Operador" sem permissões diretas.
 - **Configuração da Role:** Criei a `S3-Access-Role` com permissão de leitura no S3. Configurei a **Trust Policy** para permitir que apenas o ARN do "Operador" pudesse assumir essa Role.
 
 ### 2. 💻 Desenvolvimento do Script (AssumeRole)
+
 - **Ação:** Desenvolvi uma aplicação em Python para gerenciar a solicitação de tokens.
 - **Implementação:** O script usa `boto3.client('sts')` para executar a função `assume_role`. Extraí as strings `AccessKeyId`, `SecretAccessKey` e `SessionToken` do payload retornado.
 - **Código-Fonte:** O script completo está disponível em [src/assume_role.py](./src/assume_role.py).
 
 ### 3. 🔍 Validação e Teste de Expiração
+
 - **Ação:** Injetamos as credenciais temporárias em um novo cliente S3 no Boto3.
 - **Resultado:** O script listou os arquivos do bucket com sucesso (HTTP 200). Validei que as permissões originais do usuário continuavam bloqueadas, provando que o acesso só foi possível através do STS.
 
@@ -57,7 +95,10 @@ Gestão de Identidade Dinâmica. Neste laboratório, demonstrei a implementaçã
 ## 📸 Evidências de Execução
 
 ### 1. Programmatic Access Setup: Criando credenciais para o usuário 'Operador' iniciar o processo de STS
-<img src="./assets/01-create-access-key.png" width="100%">
+
+<img src="./assets/01-create-access-key.webp" alt="Programmatic Access Setup: Criando credenciais para o usuário Operador iniciar o processo de STS" width="100%">
+
+---
 
 ## 💡 Principais Aprendizados
 
@@ -66,12 +107,26 @@ Gestão de Identidade Dinâmica. Neste laboratório, demonstrei a implementaçã
 
 ---
 
-## 💰 Consciência de Custos
+## 💰 Consciência de Custos & Limpeza
 
 | Recurso | Free Tier?                                    | Custo Estimado |
 | ------- | --------------------------------------------- | -------------- |
 | AWS STS | ✅ Operações de geração de token são gratuitas | $0,00          |
 | AWS IAM | ✅ Gratuito                                    | $0,00          |
+
+**Checklist de limpeza (Teardown):**
+
+1. Limpar variáveis de ambiente temporárias da sessão (`unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN`).
+2. Excluir a IAM Role de teste criada no lab.
+
+---
+
+## 🔗 Referências
+
+- [Temporary Security Credentials in IAM (AWS STS)](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html)
+- [AWS STS `AssumeRole` API Reference](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRole.html)
+- [Preventing the Cross-Service Confused Deputy Problem](https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html)
+- [Artigo no Blog: Passo a Passo Técnico](https://labs.caiocesar.tec.br/post/aws-security-token-service-sts-or-laboratorio-aws)
 
 ---
 

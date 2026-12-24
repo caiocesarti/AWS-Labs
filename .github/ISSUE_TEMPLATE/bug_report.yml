@@ -1,0 +1,46 @@
+name: Technical Bug / Errata
+description: Report a broken link, technical inaccuracy, or bug in a lab script or Terraform module.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a technical issue! Please provide exact file paths and details so it can be fixed quickly.
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Affected Area / Domain
+      options:
+        - "1-compute"
+        - "2-storage"
+        - "3-database"
+        - "4-network-and-content-delivery"
+        - "5-security-identity-compliance"
+        - "6-serverless"
+        - "7-generative-ai"
+        - "iac/ (Terraform)"
+        - "CI/CD / Root Documentation"
+    validations:
+      required: true
+  - type: input
+    id: path
+    attributes:
+      label: Affected File Path
+      placeholder: "e.g., labs/6-serverless/03-lambda-eventbridge/src/lambda_function.py"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description of the Issue
+      description: Explain what is wrong and what the expected behavior or AWS best practice should be.
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Official AWS Documentation Reference (optional)
+      placeholder: "https://docs.aws.amazon.com/..."
+    validations:
+      required: false

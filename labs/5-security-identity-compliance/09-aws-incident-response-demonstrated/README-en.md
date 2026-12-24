@@ -5,16 +5,22 @@
 
 # Lab 09 — AWS Incident Response Demonstrated — Practical Exam Lab
 
+![Domain](https://img.shields.io/badge/Domain-Security%20%26%20Compliance-FF9900?style=flat-square&logo=amazonaws&logoColor=white)
+![Level](https://img.shields.io/badge/Level-Advanced-EF4444?style=flat-square)
+![Type](https://img.shields.io/badge/Type-AWS%20Exam%20Lab-232F3E?style=flat-square)
+
 <p align="center">
   <img src="assets/post-incident-response-demonstrated.webp" alt="AWS Incident Response Demonstrated — Banner" width="100%"/>
 </p>
 
-## 🚀 Executive Summary
+## 🚀 Summary
+
 This lab is a **hands-on Exam Lab** focused on incident response. I acted as a SecOps engineer investigating, containing, and eradicating a live threat within a compromised AWS environment. The mission required completing **6 interdependent challenges** involving digital forensics, damage containment, and infrastructure hardening directly in the AWS console.
 
 ---
 
 ## 💼 Real-World Use Case
+
 - **Industry:** Information Security / SecOps
 - **Problem:** An AWS GuardDuty alert indicated communication with known malicious IPs. An investigation revealed that AWS credentials were leaked, EC2 instances were hijacked for cryptocurrency mining, and confidential databases were exposed and potentially exfiltrated.
 - **Solution:** Immediate environment isolation using Security Groups and NACLs. Forensic analysis was conducted by querying CloudTrail logs via Amazon Athena. Backdoors were eradicated in IAM and EC2, remote access was transitioned to AWS Systems Manager (SSM) instead of SSH, and AWS Config was enabled to enforce continuous compliance.
@@ -22,11 +28,12 @@ This lab is a **hands-on Exam Lab** focused on incident response. I acted as a S
 ---
 
 ## 🎯 Learning Objectives
-*   **Investigate** security incidents using Amazon Athena to query structured AWS CloudTrail logs.
-*   **Contain** active threats by manipulating route tables, Security Groups, and Network ACLs.
-*   **Preserve forensic evidence** securely, ensuring data integrity within S3 and RDS.
-*   **Eradicate backdoors** by revoking unauthorized IAM access and remediating compromised EC2 instances (e.g., enforcing IMDSv2).
-*   **Prevent** recurrence by utilizing AWS Config for continuous auditing.
+
+- **Investigate** security incidents using Amazon Athena to query structured AWS CloudTrail logs.
+- **Contain** active threats by manipulating route tables, Security Groups, and Network ACLs.
+- **Preserve forensic evidence** securely, ensuring data integrity within S3 and RDS.
+- **Eradicate backdoors** by revoking unauthorized IAM access and remediating compromised EC2 instances (e.g., enforcing IMDSv2).
+- **Prevent** recurrence by utilizing AWS Config for continuous auditing.
 
 ---
 
@@ -47,29 +54,62 @@ This lab is a **hands-on Exam Lab** focused on incident response. I acted as a S
 
 ---
 
+## 🏗️ Solution Architecture
+
+```mermaid
+flowchart LR
+    DETECT["GuardDuty Alert / CloudTrail Logs"] --> S3["S3 Forensic Bucket"]
+    S3 --> ATHENA["Amazon Athena SQL Forensics"]
+    ATHENA --> CONTAIN["Containment: NACLs + Security Groups"]
+    CONTAIN --> ERAD["Eradication: Revoke IAM Keys + Kill Miners"]
+    ERAD --> HARDEN["Hardening: IMDSv2 + SSM + AWS Config"]
+
+    style DETECT fill:#dc2626,stroke:#232f3e,stroke-width:2px,color:#fff
+    style ATHENA fill:#3b48cc,stroke:#232f3e,stroke-width:2px,color:#fff
+    style HARDEN fill:#16a34a,stroke:#232f3e,stroke-width:2px,color:#fff
+```
+
+---
+
+## 🔒 Security & Well-Architected
+
+- **Controls implemented in this lab:**
+  - End-to-end **NIST/AWS Incident Response** lifecycle: Forensics (**CloudTrail + Athena**), Evidence Preservation (**immutable S3**), Containment (**NACLs + Security Groups**), Eradication (IAM key revocation & rogue EC2 removal), and Hardening (**IMDSv2**, **SSM Session Manager**, **AWS Config**).
+- **Production Hardening:**
+  - Pre-provision partitioned Athena tables for CloudTrail and VPC Flow Logs **before** an incident occurs, storing forensic snapshots in an isolated *Security/Forensics* account.
+  - Automate initial containment playbooks using **EventBridge + Step Functions** triggered by high-severity **Amazon GuardDuty** findings.
+
+---
+
 ## 🖥️ Lab Steps
 
 ### Challenge A: Database Security and Evidence Preservation
+
 - Modified access policies to block ongoing exfiltration from Amazon RDS.
 - Securely preserved forensic evidence gathered in Amazon S3 by utilizing immutability locks.
 
 ### Challenge B: Resource Identification and Eradication
+
 - Discovered and terminated rogue EC2 instances (cryptocurrency mining).
 - Hardened EC2 metadata security by enforcing Instance Metadata Service Version 2 (IMDSv2) to mitigate SSRF attacks.
 
 ### Challenge C: Audit and Compliance Controls
+
 - Restored AWS CloudTrail audit trails that had been disabled by the attacker.
 - Implemented AWS Config rules to continuously monitor the compliance state of resources.
 
 ### Challenge D: Backdoor Eradication and Least Privilege
+
 - Investigated logs using Amazon Athena to map the attacker's lateral movement.
 - Deleted compromised access keys and overly permissive policies (backdoors) in AWS IAM.
 
 ### Challenge E: Network Hardening and SSM
+
 - Refactored Security Groups to strictly adhere to the principle of least privilege.
 - Removed the need for public SSH by implementing AWS Systems Manager (SSM) Session Manager.
 
 ### Challenge F: Attacker Blocking (NACLs)
+
 - Identified the attacker's Command and Control (C2) IP addresses via Athena.
 - Created explicit Network ACLs (NACLs) to block malicious traffic at the subnet level.
 
@@ -78,6 +118,7 @@ This lab is a **hands-on Exam Lab** focused on incident response. I acted as a S
 ## 📸 Execution Evidence
 
 ### Microcredential Earned
+
 <p align="center">
   <img src="assets/incident-response-demonstrated.webp" alt="AWS Incident Response Demonstrated Badge" width="180"/>
 </p>
@@ -88,20 +129,14 @@ This lab is a **hands-on Exam Lab** focused on incident response. I acted as a S
 ---
 
 ## 💡 Key Learnings
-*   **CloudTrail + Athena = Total Visibility:** Analyzing raw JSON CloudTrail files is unfeasible during an incident. Mapping the S3 bucket as an Athena table with partitions allows you to answer questions like *"who assumed this role yesterday?"* in seconds.
-*   **IMDSv2 is critical:** Many EC2 compromises occur via Server-Side Request Forgery (SSRF) accessing the `169.254.169.254` endpoint. Enforcing IMDSv2 tokens blocks the vast majority of these attacks.
-*   **Session Manager replaces the Bastion:** Using SSM Session Manager eliminates the need to expose port 22 (SSH) to the internet while maintaining an auditable log of all sessions.
+
+- **CloudTrail + Athena = Total Visibility:** Analyzing raw JSON CloudTrail files is unfeasible during an incident. Mapping the S3 bucket as an Athena table with partitions allows you to answer questions like *"who assumed this role yesterday?"* in seconds.
+- **IMDSv2 is critical:** Many EC2 compromises occur via Server-Side Request Forgery (SSRF) accessing the `169.254.169.254` endpoint. Enforcing IMDSv2 tokens blocks the vast majority of these attacks.
+- **Session Manager replaces the Bastion:** Using SSM Session Manager eliminates the need to expose port 22 (SSH) to the internet while maintaining an auditable log of all sessions.
 
 ---
 
-## 🔗 Additional Resources
-- [AWS Skill Builder — Microcredentials](https://explore.skillbuilder.aws/learn/public/learning_plan/view/2070/microcredentials)
-- [Querying AWS CloudTrail Logs with Amazon Athena](https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html)
-- [AWS Security Incident Response Guide](https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html)
-
----
-
-## 💰 Cost Awareness
+## 💰 Cost Awareness & Cleanup
 
 | Resource | Free Tier? | Estimated Cost |
 |----------|-----------|----------------|
@@ -112,20 +147,24 @@ This lab is a **hands-on Exam Lab** focused on incident response. I acted as a S
 | AWS Systems Manager | ✅ Standard tier is free | $0.00 |
 | **Estimated Total** | | **~$1.05** |
 
+**Teardown checklist:**
+
+1. Exam lab executed inside an ephemeral **AWS Skill Builder** sandbox (automatically torn down when the session ends).
+
+---
+
+## 🔗 References
+
+- [AWS Security Incident Response Guide](https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html)
+- [Querying AWS CloudTrail Logs with Amazon Athena](https://docs.aws.amazon.com/athena/latest/ug/cloudtrail-logs.html)
+- [AWS Skill Builder — Microcredentials](https://explore.skillbuilder.aws/learn/public/learning_plan/view/2070/microcredentials)
+- [Blog Walkthrough: Technical Deep Dive](https://labs.caiocesar.tec.br/post/aws-incident-response-demonstrated-exam-lab-na-pratica)
+
 ---
 
 ## 🏷️ Competencies Demonstrated
 
 `Amazon EC2` `Amazon RDS` `AWS IAM` `AWS CloudTrail` `Amazon Athena` `Amazon S3` `AWS Config` `Amazon VPC` `NACLs` `AWS Systems Manager` `Incident Response` `Forensics` `🔴 Advanced`
-
----
-
-## 📎 Reference
-
-> This lab generated an in-depth technical walkthrough article:
-> **👉 [Article: AWS Incident Response Demonstrated — Exam Lab na Prática](https://labs.caiocesar.tec.br/2026/06/28/aws-incident-response-demonstrated-exam-lab/)**
-> 
-> *Note: This repository is for study purposes and does not contain proprietary code from the AWS lab.*
 
 ---
 

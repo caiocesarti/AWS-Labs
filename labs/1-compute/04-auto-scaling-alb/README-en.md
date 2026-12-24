@@ -5,106 +5,145 @@
 
 # Lab 04 — Amazon EC2 Auto Scaling and Application Load Balancer (ALB)
 
+![Domain](https://img.shields.io/badge/Domain-Compute-FF9900?style=flat-square&logo=amazonaws&logoColor=white)
+![Level](https://img.shields.io/badge/Level-Intermediate-F59E0B?style=flat-square)
+![Type](https://img.shields.io/badge/Type-Hands--On%20%2B%20Script-232F3E?style=flat-square)
+
 ## 🚀 Summary
-Implementation of a distributed architecture designed for profound fault tolerance (Multi-AZ) and automated horizontal scaling. This laboratory replaces static server design patterns with an organic layer where HTTP traffic aggressively load balances while EC2 nodes spawn and perish autonomously based on direct network demand metrics.
+
+Deployment of a Multi-AZ distributed web architecture built for high availability and automated horizontal scaling. This lab replaces standalone EC2 instances with a versioned **Launch Template**, an **Auto Scaling Group (ASG)** enforcing desired capacity, and an **Application Load Balancer (ALB)** distributing HTTP traffic exclusively to healthy targets.
 
 ---
 
 ## 💼 Real-World Use Case
-- **Industry:** E-commerce / Media Streaming
-- **Problem:** Breaking news media portals harbor idle traffic that rockets organically from 100 concurrent nightly sessions into 100,000 requests globally following major events in seconds. Rigid standalone nodes violently throttle pipelines triggering database exhaustion, timeouts, and severe downtime.
-- **Solution:** Establishing an ASG + ALB pairing permanently insulates traffic shocks. The **Auto Scaling Group** assesses strain, commanding pristine EC2 system cloning (via Launch Templates) branching across alternate isolated regional Availability Zones. Simultaneously, the core **Application Load Balancer** actively routes incoming traffic exclusively towards "Healthy" nodes effortlessly.
+
+- **Industry:** E-commerce / Media & News Portals
+- **Problem:** A web portal handles low traffic overnight but experiences abrupt traffic surges from 100 to 100,000 concurrent requests during major events. Static servers quickly exhaust CPU and memory, leading to timeouts and customer-facing downtime.
+- **Solution:** Pair an **ALB** with an **ASG** backed by versioned **Launch Templates**. The ASG scales instances horizontally across multiple Availability Zones based on demand while the ALB performs continuous health checks and routes requests only to healthy instances.
 
 ---
 
 ## 🎯 Learning Objectives
 
-- Implement a foundational **Launch Template** standardizing EC2 fleet clones packing identical *User Data* initialization strings.
-- Engineer and inject an **Application Load Balancer (ALB)** formally delineating isolated logical external Listeners alongside mapped internal Target Groups.
-- Calibrate a dynamic **Auto Scaling Group (ASG)** binding granular architectural thresholds (Max/Min/Desired capacities).
-- Stress test High-Availability deployment resilience ensuring successful algorithm DNS handoffs.
+- Author a versioned **Launch Template** with automated *User Data* bootstrapping using IMDSv2.
+- Provision an Internet-facing **Application Load Balancer (ALB)** with HTTP listeners and Multi-AZ Target Groups.
+- Configure an **Auto Scaling Group (ASG)** with explicit capacity boundaries (`Min: 2`, `Desired: 2`, `Max: 4`).
+- Verify high availability and load distribution across instances running in separate Availability Zones.
 
 ---
 
 ## 🛠️ AWS Services Used
 
 | Service | Role in Lab |
-|---------|-------------|
-| **Amazon EC2** | Primary fleet compute units continuously resolving internal code loops. |
-| **Launch Template** | Predefined blueprint strictly enforcing immutability targeting AMI OS structures alongside Security Group assignments. |
-| **Auto Scaling Group** | Fleet commander operating dynamically spanning/shrinking instance boundaries conforming with monitored metrics. |
-| **Application Load Balancer** | Leading edge Layer 7 traffic routing system intelligently handling HTTP connections. |
+| --- | --- |
+| **Amazon EC2** | Stateless web compute instances managed automatically by the ASG. |
+| **EC2 Launch Template** | Versioned blueprint defining AMI, instance type, Security Group, and *User Data*. |
+| **EC2 Auto Scaling Group** | Maintains desired fleet capacity, replaces unhealthy instances, and scales horizontally. |
+| **Application Load Balancer** | Layer 7 (HTTP/HTTPS) load balancer performing health checks and Multi-AZ routing. |
 
 ---
 
-## 🏗️ Architectural Solution Flow
+## 🏗️ Solution Architecture
 
 <div align="center">
-  <img src="./assets/architecture-auto-scaling-alb.png" alt="Solution Architecture" width="700">
+  <img src="./assets/architecture-auto-scaling-alb.webp" alt="Multi-AZ architecture with Application Load Balancer and EC2 Auto Scaling Group" width="700">
 </div>
+
+---
+
+## 🔒 Security & Well-Architected
+
+- **Controls implemented in this lab:**
+  - [src/user-data.sh](./src/user-data.sh) retrieves instance metadata strictly via **IMDSv2** (`X-aws-ec2-metadata-token`), preventing SSRF metadata theft.
+  - Upper scaling cap (`Max: 4`) acts as a FinOps guardrail against runaway scaling costs.
+  - Multi-AZ redundancy with automated self-healing driven by ALB health checks.
+- **Production Hardening:**
+  - Place ASG instances strictly inside **private subnets** (no public IPs), keeping only the ALB in public subnets.
+  - Restrict EC2 Security Group ingress to accept traffic **only from the ALB Security Group** (SG chaining), never `0.0.0.0/0`.
+  - Terminate **HTTPS (TLS 1.3)** on the ALB with **AWS Certificate Manager (ACM)**, redirect HTTP (80) to HTTPS (443), and attach **AWS WAF**.
 
 ---
 
 ## 🖥️ Lab Steps
 
-### 1. 📋 Generating the Execution Blueprint (Launch Template)
-- **Action:** I created an overarching baseline launch template encapsulating root architecture configs.
-- **Configuration:** I mapped out the base *Amazon Linux 2* image bound to a `t2.micro` compute layer, while simultaneously injecting the necessary self-executing *User Data* initialization scripts securely natively natively perfectly effectively effortlessly comfortably flawlessly.
-- **Benefit:** All my future clone nodes implicitly inherit a completely identical robust network structure, preventing misconfigurations across scaling boundaries.
+### 1. 📋 Launch Template Creation
 
-### 2. ⚖️ Distributing the Load (ALB Setup)
-- **Action:** I deployed an Internet-facing Load Balancer handling incoming client HTTP volumes globally.
-- **Configuration:** I locked routing channels across at least two detached *Availability Zones* confirming strict Multi-AZ reliability. I bound an internal HTTP `Target Group` operating active intelligent recursive Health Checks pointing straight at `/index.html`.
+- **Action:** Created a versioned *Launch Template* specifying Amazon Linux 2023, `t3.micro`, and a bootstrap *User Data* script.
+- **Automation:** The script installs Apache (`httpd`) and dynamically renders `Instance ID`, `Availability Zone`, and `hostname` via IMDSv2.
+- **Source code:** [src/user-data.sh](./src/user-data.sh).
 
-### 3. 📈 ASG Fleet Orchestration
-- **Action:** I bridged the critical internal logic hooking the ALB framework together with the ASG boundaries seamlessly. My final configuration leverages the core blueprint Launch Template deployed in the background smoothly stably gracefully intelligently securely.
-- **Capacity Thresholds Configuration:**
-  - Desired: **2** Instances operating at equilibrium instantly.
-  - Minimum: **2** Nodes preventing total outage disruptions natively.
-  - Maximum: **4** Nodes capping runaway infrastructure billing effectively cleanly perfectly stably optimally easily functionally nicely.
+### 2. ⚖️ Application Load Balancer (ALB) Setup
 
-### 4. 🧪 Live Traffic Resilience Verification
-- **Action:** I navigated standard web browsers directly toward the massive ALB fully qualified domain name (DNS endpoint) natively resolving into my cluster actively effortlessly fluidly clearly organically flawlessly nicely correctly seamlessly.
-- **Result:** Relentless screen refreshing actively forced algorithmic packet shifting seamlessly pushing the mapped back-end nodes across alternate internal Private IPs, confirming foundational Round-Robin logic actively working brilliantly properly effectively appropriately securely efficiently smoothly intelligently statically dynamically efficiently flawlessly explicitly.
+- **Action:** Provisioned an Internet-facing ALB spanning at least two Availability Zones.
+- **Target Group:** Created an HTTP Target Group on port `80` with active Health Checks targeting `/index.html`.
+
+### 3. 📈 Auto Scaling Group (ASG) Orchestration
+
+- **Action:** Linked the *Launch Template* and the ALB *Target Group* inside the Auto Scaling Group.
+- **Capacity Thresholds:**
+  - **Desired:** `2` running instances at steady state.
+  - **Minimum:** `2` instances to preserve Multi-AZ fault tolerance.
+  - **Maximum:** `4` instances to cap infrastructure spend.
+
+### 4. 🧪 Load Distribution Verification
+
+- **Action:** Accessed the ALB public DNS name in a browser and issued repeated requests.
+- **Result:** The ALB alternated requests between Server 01 and Server 02 across separate Availability Zones, validating active load balancing.
 
 ---
 
 ## 📸 Execution Evidence
 
-### 1. Browser pane rendering successful transaction loop hitting Server 01 DNS paths
-<img src="./assets/01-alb-server-1.png" width="100%">
+### 1. HTTP response served by Server 01 via the ALB DNS endpoint
 
-### 2. High-Availability failover correctly switching traffic to independent Server 02 zone
-<img src="./assets/02-alb-server-2.png" width="100%">
+<img src="./assets/01-alb-server-1.webp" alt="Browser displaying HTTP response served by Server 01 via ALB DNS" width="100%">
+
+### 2. Load balancer routing subsequent request to Server 02 in a second AZ
+
+<img src="./assets/02-alb-server-2.webp" alt="Browser displaying HTTP response routed by ALB to Server 02" width="100%">
 
 > [!IMPORTANT]
-> Selected core infrastructure identifiers were masked shielding public repository integrity.
+> Account and network identifiers were masked following public repository security best practices.
 
 ---
 
 ## 💡 Key Learnings
 
-- **Unbound Operational Scaffolding:** Whilst Auto Scaling handles literal hardware instantiation governed by demand graphs, raw standalone hardware guarantees networking headaches organically. Application Load Balancers operate harmoniously intercepting requests masking massive background fleet variations cleanly efficiently intelligently properly successfully implicitly fluidly securely.
-- **Automated Granular Healing Structure:** Built-in proactive mitigation processes rule architecture logic natively. Whenever my test ASG accidentally experienced corrupt node processing natively failing Health Checks gracefully softly smoothly dependably effectively cleanly natively successfully safely robustly cleanly flawlessly seamlessly actively inherently stably dynamically. The overarching ALB mechanisms logically route cleanly naturally optimally intelligently correctly inherently gracefully effectively dependably elegantly seamlessly natively.
+- **Decoupled scaling and routing:** The ASG manages compute lifecycle while the ALB abstracts ephemeral private IPs behind a single resilient DNS endpoint.
+- **Automated self-healing:** When an instance fails ALB health checks, the ASG automatically drains traffic, terminates the unhealthy node, and launches a clean replacement.
+- **Launch Templates over Launch Configurations:** Launch Templates support immutable versioning, mixed instance policies, and modern security controls such as enforced IMDSv2.
 
 ---
 
-## 💰 Cost Awareness
+## 💰 Cost Awareness & Cleanup
 
 | Resource | Free Tier? | Estimated Cost |
-|----------|-----------|----------------|
-| EC2 (t2.micro) × 2-4 | ✅ 750h/mo (12 months) | $0.00 |
-| ALB | ✅ 750h/mo + 15 LCUs (12 months) | $0.00 |
-| **Total** | | **$0.00** |
+| --- | --- | --- |
+| EC2 (`t3.micro` × 2–4) | ✅ 750h/mo (12 months) | $0.00 |
+| Application Load Balancer | ✅ 750h/mo + 15 LCUs (12 months) | $0.00 |
+| **Estimated Total** | | **$0.00** |
 
-> ⚠️ Ensure sequential annihilation logic targeting the Auto Scaling Group primarily before erasing ALBs shielding against cascading nested infrastructure ghost loops persisting natively effortlessly perfectly elegantly naturally.
+**Teardown checklist:**
+
+1. Delete the **Auto Scaling Group** first (automatically terminates managed EC2 instances).
+2. Delete the **Application Load Balancer** and its **Target Group**.
+3. Delete the **Launch Template** and custom **Security Groups**.
+
+---
+
+## 🔗 References
+
+- [Amazon EC2 Auto Scaling User Guide](https://docs.aws.amazon.com/autoscaling/ec2/userguide/what-is-amazon-ec2-auto-scaling.html)
+- [Application Load Balancers — Elastic Load Balancing](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html)
+- [Launch Instances from a Launch Template](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-launch-templates.html)
+- [Use IMDSv2 — Amazon EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configuring-instance-metadata-service.html)
 
 ---
 
 ## 🏷️ Competencies Demonstrated
 
-`Auto Scaling Group` `ALB` `Launch Template` `Multi-AZ` `High Availability` `Health Check` `Horizontal Scaling` `🟡 Intermediate`
+`Auto Scaling Group` `ALB` `Launch Template` `Multi-AZ` `High Availability` `Health Check` `Horizontal Scaling` `IMDSv2` `🟡 Intermediate`
 
 ---
 
-[← Return to Index](../../../README-en.md)
+[← Back to Index](../../../README-en.md)

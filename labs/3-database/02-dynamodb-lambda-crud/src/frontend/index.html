@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gerenciador de Produtos - Escola da Nuvem</title>
+  <title>Gerenciador de Produtos — Serverless AWS</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="container">
     <h1>Gerenciador de Produtos</h1>
-    
+
     <div class="form-section">
       <h2>Cadastrar Novo Produto</h2>
       <div class="form-group">
@@ -24,13 +24,13 @@
       <div class="form-group">
         <input type="number" id="produtoQuantidade" placeholder="Quantidade">
       </div>
-      <button onclick="cadastrarProduto()">Cadastrar</button>
+      <button type="button" onclick="cadastrarProduto()">Cadastrar</button>
     </div>
 
     <div class="search-container">
       <input type="text" id="searchId" placeholder="Digite o ID do produto">
-      <button onclick="buscarProduto()">Buscar</button>
-      <button onclick="carregarProdutos()">Mostrar Todos</button>
+      <button type="button" onclick="buscarProduto()">Buscar</button>
+      <button type="button" onclick="carregarProdutos()">Mostrar Todos</button>
     </div>
 
     <h2>Produtos Cadastrados</h2>
@@ -50,20 +50,19 @@
     </div>
   </div>
 
-  <!-- Modal Overlay -->
   <div id="modal-overlay" class="modal-overlay hidden">
     <div class="modal">
       <h2 id="modal-title"></h2>
       <div class="modal-body"></div>
       <div class="modal-actions">
-        <button id="modal-confirm-btn">Confirmar</button>
-        <button id="modal-cancel-btn">Cancelar</button>
+        <button type="button" id="modal-confirm-btn">Confirmar</button>
+        <button type="button" id="modal-cancel-btn">Cancelar</button>
       </div>
     </div>
   </div>
 
   <footer class="footer">
-    Desenvolvido por Escola da Nuvem &amp; Nome do Aluno
+    AWS Labs Portfolio — Caio Cesar
   </footer>
 
   <script src="script.js"></script>

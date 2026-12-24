@@ -5,125 +5,153 @@
 
 # Lab 03 — Introduction to Amazon API Gateway
 
+![Domain](https://img.shields.io/badge/Domain-Network%20%26%20Delivery-FF9900?style=flat-square&logo=amazonaws&logoColor=white)
+![Level](https://img.shields.io/badge/Level-Foundational-22C55E?style=flat-square)
+![Type](https://img.shields.io/badge/Type-Hands--On%20%2B%20Code-232F3E?style=flat-square)
+
 ## 🚀 Summary
-Event-driven Serverless architecture deployment. This lab structures a pure *Backend-as-a-Service* pipeline bridging the public orchestration of **Amazon API Gateway** directly to compute-on-demand processors hosted inside **AWS Lambda** (Node.js). I constructed a resilient "FAQ" microservice answering dynamic HTTP requests with structured JSON payloads, while tracking processing lifecycle logs using **Amazon CloudWatch**.
+
+Event-driven serverless microservice lab exposing an **AWS Lambda** function (Node.js ESM) through **Amazon API Gateway**. The architecture implements a stateless FAQ API that returns structured JSON responses over HTTPS with zero idle server cost and full execution observability via **Amazon CloudWatch Logs**.
 
 ---
 
 ## 💼 Real-World Use Case
-- **Industry:** Corporate Software / Information Portals
-- **Problem:** A company maintains a "FAQ" section. Initially, they allocated this simple service on dedicated EC2 instances running 24/7 just to serve 200 daily users. Beyond the baseline cost of an idle server, the team struggled manually patching the OS and scaling the architecture if a massive spike in concurrent users overloaded the system during sales events.
-- **Solution:** I migrated the FAQ logic entirely to a Serverless Architecture framework (*AWS Lambda*). Now, the code slumbers in the cloud without generating active billing cycles. I configured **Amazon API Gateway** to act as the direct frontend proxy endpoint. When users access the URL (`GET /faq`), the API Gateway natively "wakes up" the Lambda function, executes the operation perfectly within ~50ms, outputs the JSON payload block, and goes back to sleep. I reduced server costs to zero natively and guaranteed infinite automatic scaling horizontally.
+
+- **Industry:** SaaS / Corporate Information Portals
+- **Problem:** A low-volume FAQ microservice runs 24/7 on a dedicated EC2 instance, generating constant idle compute costs, manual OS patching overhead, and scaling bottlenecks during sudden traffic spikes.
+- **Solution:** Migrate the endpoint to **Amazon API Gateway + AWS Lambda**. API Gateway terminates HTTPS requests and invokes Lambda on demand, executing in tens of milliseconds, returning JSON responses, and scaling automatically with zero cost when idle.
 
 ---
 
 ## 🎯 Learning Objectives
 
-- Instantiate static remote receiver nodes establishing an **Amazon API Gateway** capable of handling explicit REST protocols.
-- Execute transient backend arrays defining independent pure computation functions via an **AWS Lambda** environment in Node.js.
-- Interconnect cross-cloud instances attaching dynamic HTTP Triggers mapping generic `GET` requests to serverless execution logic.
-- Configure public routing domains returning functional uncoupled JSON payload arrays correctly.
-- Evaluate isolated computation behaviors tracking and debugging underlying execution streams logging via **Amazon CloudWatch Logs**.
+- Author an ES Module **AWS Lambda** function on Node.js 22 ([src/index.mjs](./src/index.mjs)) returning structured HTTP JSON payloads.
+- Expose the function via an **Amazon API Gateway** REST API trigger and deploy it to a named stage (`myDeployment`).
+- Verify end-to-end execution via both Lambda Console test events and the live HTTPS Invoke URL.
+- Inspect invocation metrics, billed duration, and logs in **Amazon CloudWatch Logs**.
 
 ---
 
 ## 🛠️ AWS Services Used
 
-| Service                | Task Role                                                                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Amazon API Gateway** | API orchestrator acting as a proxy managing traffic bounds, protocol bridging, and public authorizations. |
-| **AWS Lambda**         | Core backend logic processing requests independently terminating static server hardware necessity.        |
-| **Amazon CloudWatch**  | Core tracking parameter aggregating logic streams from internal operations (`console.log()`) natively.    |
+| Service | Role in Lab |
+| --- | --- |
+| **Amazon API Gateway** | Managed HTTPS API front door handling routing, deployment stages, and Lambda proxy invocation. |
+| **AWS Lambda** | Stateless Node.js compute executing the FAQ microservice on demand. |
+| **Amazon CloudWatch Logs** | Captures invocation logs, execution duration, and memory telemetry. |
 
 ---
 
-## 🏗️ Architectural Solution Flow
+## 🏗️ Solution Architecture
 
 <div align="center">
-  <img src="./assets/architecture-api-gateway-introduction.drawio.png" alt="Architectural Solution Flow" width="700">
+  <img src="./assets/architecture-api-gateway-introduction.drawio.webp" alt="Serverless API architecture connecting clients through Amazon API Gateway to AWS Lambda and CloudWatch Logs" width="700">
 </div>
 
-*(This diagram demonstrates the proxy layer abstracting external users from actual backend logic arrays).*
+---
+
+## 🔒 Security & Well-Architected
+
+- **Controls implemented in this lab:**
+  - [src/index.mjs](./src/index.mjs) uses strict ES Module syntax (`const`, `export const handler`), explicit `Content-Type` and `Cache-Control: no-store` headers, and zero external dependencies.
+  - Execution logs are isolated per function in **CloudWatch Logs** without requiring SSH access to any compute host.
+- **Production Hardening:**
+  - Protect public endpoints with **IAM / Cognito / Lambda Authorizers**, **Usage Plans / Rate Throttling**, and **AWS WAF** to block automated scraping or abuse.
+  - Configure explicit **CloudWatch Log Group retention** (e.g., 30–90 days) and KMS encryption, plus custom domain names with ACM TLS certificates.
 
 ---
 
 ## 🖥️ Lab Steps
 
-### 1. ⚙️ Backend Core Provisioning (AWS Lambda)
-- **Action:** Generating the serverless function securely deploying backend processing logic.
-- **Node Setup Parameters:**
-  - Placed the architecture over standard isolated `Node.js 22.x` environments.
-  - Formulated a code loop randomly generating explicit string answers simulating a dynamic backend FAQ server natively constructing the HTTP standard reply headers outputting the specific strings physically directly via returned HTTP requests seamlessly.
-  - Extracted code bindings mapping the JS code are physically located deeply within [src/index.js](./src/index.js) repository structures natively.
+### 1. ⚙️ Backend Function Provisioning (AWS Lambda)
 
-### 2. 🌐 Establishing Public Receptions (API Gateway Provisioning)
-- **Action:** Opening explicit stateless external mapping API tunnels integrating internal backend servers to the open web natively.
-- **Integrating the Proxy:** I attached a `REST API` mapping natively inside AWS Lambda utilizing a direct "Trigger" component linking both isolated structural variables.
-- **Deployment Status:** I committed the proxy logic deploying standard access tracking parameters assigned inside the `myDeployment` configuration flag natively giving birth to a public Invoke URL target smoothly.
+- **Action:** Created a **Node.js 22.x** Lambda function deploying [src/index.mjs](./src/index.mjs), which selects a random AWS FAQ entry and returns a `200 OK` JSON response.
 
-### 3. 🔍 E2E Endpoint Auditing (Execution Testing via CloudWatch)
-- **Action:** Firing the deployed endpoints tracking code processing metrics safely verifying correct execution.
-- **Web Navigation Validations:** Accessed the URL and validated actual successful output parameters retrieving a HTTP Target 200 constraint encapsulating properly formed underlying JS JSON payload allocations correctly.
-- **Raw Execution Traces (Local Mock):** Successfully mapped an empty test payload logic array (`{}`) forcing internal node evaluations simulating user interactions validating pure JS scripts logic natively inside the console correctly isolating public internet bridges fully.
-- **Data Trace Observances (CloudWatch):** Extracted chronological parameters tracking execution blocks. Measured actual fractional billed timeframe metric values inside CloudWatch Streams logs explicitly confirming fractional millisecond speed logic correctly and flawlessly confidently.
+### 2. 🌐 API Gateway Trigger & Stage Deployment
+
+- **Action:** Attached a **REST API** trigger from Amazon API Gateway to the Lambda function and deployed the stage (`myDeployment`) to generate the HTTPS Invoke URL.
+
+### 3. 🔍 End-to-End Testing & CloudWatch Inspection
+
+- **Action:** Validated local test events in the Lambda console, invoked the live HTTPS endpoint in a browser to verify JSON output, and inspected billed duration and log streams in **Amazon CloudWatch Logs**.
 
 ---
 
-## 📸 Execution Evidences
+## 📸 Execution Evidence
 
-### 1. Lambda Dashboard: High-level organizational view tracking custom functions
-<img src="./assets/01-lambda-list.png" width="100%">
+### 1. Lambda functions overview
 
-### 2. Function Settings: Basic architecture boundaries managing explicit logic constraints
-<img src="./assets/02-lambda-settings.png" width="100%">
+<img src="./assets/01-lambda-list.webp" alt="AWS Lambda console listing the deployed FAQ function" width="100%">
 
-### 3. Code Snippet: Code terminal rendering raw logic functions running Node.js algorithms
-<img src="./assets/03-lambda-code.png" width="100%">
+### 2. Function runtime and configuration settings
 
-### 4. Trigger Logic: Gateway component mappings injecting explicit API constraints
-<img src="./assets/04-api-gateway-trigger.png" width="100%">
+<img src="./assets/02-lambda-settings.webp" alt="AWS Lambda general configuration and Node.js runtime settings" width="100%">
 
-### 5. Deployment URL: Functional domain boundaries validating live active HTTPS parameters
-<img src="./assets/05-api-info.png" width="100%">
+### 3. Node.js handler source code in the Lambda editor
 
-### 6. Execution verification: Cloud execution panel tracing clean target target runs
-<img src="./assets/06-execution-test.png" width="100%">
+<img src="./assets/03-lambda-code.webp" alt="AWS Lambda code editor showing the Node.js FAQ handler" width="100%">
 
-### 7. Log Groups: Native mapping capturing the functional logs separated chronologically
-<img src="./assets/07-cloudwatch-logs.png" width="100%">
+### 4. API Gateway trigger attached to Lambda
 
-### 8. Trace Detail: Comprehensive metrics validating fractionally executed bounds precisely
-<img src="./assets/08-log-stream.png" width="100%">
+<img src="./assets/04-api-gateway-trigger.webp" alt="Amazon API Gateway REST trigger attached to the Lambda function" width="100%">
+
+### 5. Deployed API stage and HTTPS Invoke URL
+
+<img src="./assets/05-api-info.webp" alt="API Gateway trigger details showing deployed stage and HTTPS Invoke URL" width="100%">
+
+### 6. Execution test confirming HTTP 200 JSON payload
+
+<img src="./assets/06-execution-test.webp" alt="Lambda execution test result returning HTTP 200 and JSON body" width="100%">
+
+### 7. CloudWatch Log Groups created for the function
+
+<img src="./assets/07-cloudwatch-logs.webp" alt="Amazon CloudWatch Log Groups panel for the Lambda function" width="100%">
+
+### 8. Log stream displaying request ID and billed duration
+
+<img src="./assets/08-log-stream.webp" alt="CloudWatch Log Stream showing invocation output and billed milliseconds" width="100%">
+
 > [!IMPORTANT]
-> Associated network string parameters hiding tracking bounds proactively masked establishing baseline zero-trust baseline implementations natively naturally.
+> Account identifiers and live Invoke URLs were masked following security best practices.
 
 ---
 
 ## 💡 Key Learnings
 
-- **Linear Ephemeral Compute Values:** Examining Serverless logic structures exposed that native functions entirely avoid standing billing logic mapping purely explicit fractional boundaries measuring seconds precisely reducing underlying logic costs tracking minimal loads natively perfectly comprehensively safely natively exactly natively seamlessly successfully transparently brilliantly cleanly instinctively beautifully clearly appropriately flexibly flawlessly accurately powerfully expertly creatively smartly dynamically successfully. *(Cleaned)* Examining Serverless structures showed me that compute loops are measured in exact fractional millisecond instances, completely eliminating background idle usage costs. 
-- **Abstract Unified Proxy Mapping:** I tested how the API gateway intercepts raw requests natively masking lambda environments totally, dynamically handling protocol parameters naturally converting explicit arrays bridging HTTP responses smartly cleanly securely correctly natively accurately cleanly functionally.
-- **Deep Observability Constraints:** Operating inherently without raw shell `SSH` connectivity proves fundamental deep diagnostic parameter mapping depends intrinsically over native traces streamed effectively inside target **Amazon CloudWatch Streams** safely confidently completely.
+- **Pay-per-millisecond serverless compute:** AWS Lambda eliminates idle compute billing and automatically scales concurrent invocations during bursts.
+- **Managed API front door:** API Gateway abstracts HTTPS termination, routing, throttling, and stage management from backend code.
+- **Log-first observability:** In stateless serverless architectures, CloudWatch Logs and structured invocation metrics replace host-level SSH debugging.
 
 ---
 
-## 💰 Cost Awareness
+## 💰 Cost Awareness & Cleanup
 
-| Resource                        | Free Tier?                                                                                 | Estimated Cost  |
-| ------------------------------- | ------------------------------------------------------------------------------------------ | --------------- |
-| AWS Lambda                      | ✅ Includes 1,000,000 Monthly Invocations + generous generic duration bounds natively       | $0.00/mo        |
-| API Gateway                     | ✅ Extracted baseline limits fully covering simple API calls consistently (First 12 Months) | $0.00/mo        |
-| CloudWatch                      | ✅ Dedicated core tracking parameters saving baseline native 5GB free                       | $0.00/mo        |
-| **Absolute Operational Metric** |                                                                                            | **$0.00/Month** |
+| Resource | Free Tier? | Estimated Cost |
+| --- | --- | --- |
+| AWS Lambda | ✅ 1M requests/mo (always free) | $0.00 |
+| Amazon API Gateway | ✅ 1M REST calls/mo (12 months) | $0.00 |
+| Amazon CloudWatch Logs | ✅ 5 GB ingestion/storage (always free) | $0.00 |
+| **Estimated Total** | | **$0.00** |
 
-> ⚠️ Safeguard physical configurations deleting unyielding idle test constraints eliminating API logic dynamically avoiding open API web endpoints receiving generic web bot probing attacks dynamically correctly completely securely implicitly carefully correctly dynamically smoothly cleanly implicitly safely powerfully natively effectively expertly reliably safely implicitly effortlessly uniquely effectively flawlessly appropriately dynamically expertly securely smoothly. *(Cleaned)* Explicitly clear and delete active API targets blocking autonomous web bot scanning loops preventing unexpected usage bounds securely.
+**Teardown checklist:**
+
+1. Delete the **Amazon API Gateway** REST API (prevents unsolicited bot traffic against open endpoints).
+2. Delete the **AWS Lambda** function, its execution IAM Role, and its **CloudWatch Log Group**.
+
+---
+
+## 🔗 References
+
+- [What Is Amazon API Gateway?](https://docs.aws.amazon.com/apigateway/latest/developerguide/welcome.html)
+- [Using AWS Lambda with Amazon API Gateway](https://docs.aws.amazon.com/lambda/latest/dg/services-apigateway.html)
+- [Building Lambda Functions with Node.js](https://docs.aws.amazon.com/lambda/latest/dg/lambda-nodejs.html)
 
 ---
 
 ## 🏷️ Competencies Demonstrated
 
-`Amazon API Gateway` `AWS Lambda Core` `Serverless Execution` `REST Integrations` `Node.js Web Arrays` `CloudWatch Profiling` `Cloud Tracing` `🟢 Fundamental`
+`Amazon API Gateway` `AWS Lambda` `Serverless` `REST API` `Node.js` `CloudWatch Logs` `🟢 Foundational`
 
 ---
 
-[← Return to Index](../../../README-en.md)
+[← Back to Index](../../../README-en.md)

@@ -1,62 +1,81 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # =============================================================================
-# Lab 06 — Criação de instância EC2 via AWS CloudShell / CLI
+# Lab 02 — Launch Amazon EC2 Instance via AWS CloudShell / AWS CLI
 # =============================================================================
-# Pré-requisito: execute este script no AWS CloudShell (não requer configuração
-# de credenciais — o CloudShell já herda as permissões da sessão logada).
-#
-# ATENÇÃO: Substitua os valores abaixo pelo seu nome antes de executar.
-# Não use espaços nem caracteres especiais nos nomes.
+# Prerequisites:
+#   - Run in AWS CloudShell (inherits IAM permissions from your active session).
+#   - Create the EC2 Key Pair beforehand or pass an existing KEY_PAIR_NAME.
+#   - Replace <your-name> with lowercase alphanumeric characters (no spaces).
 # =============================================================================
+set -euo pipefail
 
 # -----------------------------------------------------------------------------
-# PASSO 1 — Definir variáveis personalizadas
-# Substitua <seunome> pelo seu nome e sobrenome sem espaços (ex: caiocesar)
+# STEP 1 — Configure resource identifiers (override via env vars if preferred)
 # -----------------------------------------------------------------------------
-GRUPO_SEGURANCA="<seunome>-grupo"    # ex: caiocesar-grupo
-NOME_INSTANCIA="instancia-<seunome>" # ex: instancia-caiocesar
-PAR_CHAVE="parchave-<seunome>"       # deve corresponder ao par criado no console
+LAB_OWNER="${LAB_OWNER:-<your-name>}"
+SECURITY_GROUP_NAME="${LAB_OWNER}-web-sg"
+INSTANCE_NAME="web-instance-${LAB_OWNER}"
+KEY_PAIR_NAME="${KEY_PAIR_NAME:-keypair-${LAB_OWNER}}"
+INSTANCE_TYPE="${INSTANCE_TYPE:-t3.micro}"
+ALLOWED_HTTP_CIDR="${ALLOWED_HTTP_CIDR:-0.0.0.0/0}"
+
+if [[ "${LAB_OWNER}" == "<your-name>" ]]; then
+  echo "ERROR: Set LAB_OWNER before running (e.g., LAB_OWNER=caiocesar ./cloudshell-commands.sh)." >&2
+  exit 1
+fi
 
 # -----------------------------------------------------------------------------
-# PASSO 2 — Criar o Security Group com permissão HTTP (porta 80)
+# STEP 2 — Create Security Group (HTTP port 80)
+# Note: In production, place EC2 in private subnets behind an ALB/CloudFront
+# with HTTPS (443) and restrict ingress to the ALB Security Group.
 # -----------------------------------------------------------------------------
-SECURITY_GROUP_ID=$(aws ec2 create-security-group \
-  --group-name "$GRUPO_SEGURANCA" \
-  --description "Permitir HTTP" \
+SECURITY_GROUP_ID="$(aws ec2 create-security-group \
+  --group-name "${SECURITY_GROUP_NAME}" \
+  --description "Allow HTTP traffic for EC2 lab" \
   --query "GroupId" \
-  --output text)
+  --output text)"
 
-echo "Security Group criado: $SECURITY_GROUP_ID"
+echo "Security Group created: ${SECURITY_GROUP_ID}"
 
-# -----------------------------------------------------------------------------
-# PASSO 3 — Liberar tráfego HTTP (porta 80) para qualquer origem
-# -----------------------------------------------------------------------------
 aws ec2 authorize-security-group-ingress \
-  --group-id "$SECURITY_GROUP_ID" \
+  --group-id "${SECURITY_GROUP_ID}" \
   --protocol tcp \
   --port 80 \
-  --cidr 0.0.0.0/0
+  --cidr "${ALLOWED_HTTP_CIDR}"
 
 # -----------------------------------------------------------------------------
-# PASSO 4 — Obter o ID da AMI Amazon Linux 2023 mais recente e lançar instância
-#
-# O User Data (base64) contém o script de inicialização do servidor web:
-#   #!/bin/bash
-#   yum -y install httpd
-#   systemctl enable httpd
-#   systemctl start httpd
-#   echo '<html><h1>Olá do seu servidor web!</h1></html>' > /var/www/html/index.html
+# STEP 3 — Resolve latest Amazon Linux 2023 AMI via SSM Parameter Store
 # -----------------------------------------------------------------------------
-aws ec2 run-instances \
-  --instance-type t2.micro \
-  --image-id $(aws ssm get-parameters-by-path \
-    --path "/aws/service/ami-amazon-linux-latest" \
-    --query "Parameters[?ends_with(Name, 'al2023-ami-kernel-default-x86_64')].Value" \
-    --output text) \
-  --security-group-ids "$SECURITY_GROUP_ID" \
-  --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value='$NOME_INSTANCIA'}]" \
-  --key-name "$PAR_CHAVE" \
-  --user-data "IyEvYmluL2Jhc2gKeXVtIC15IGluc3RhbGwgaHR0cGQKc3lzdGVtY3RsIGVuYWJsZSBodHRwZApzeXN0ZW1jdGwgc3RhcnQgaHR0cGQKZWNobyAnPGh0bWw+PGgxPk9sw6EgZG8gc2V1IHNlcnZpZG9yIHdlYiE8L2gxPjwvaHRtbD4nID4gL3Zhci93d3cvaHRtbC9pbmRleC5odG1sCg=="
+AMI_ID="$(aws ssm get-parameter \
+  --name "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64" \
+  --query "Parameter.Value" \
+  --output text)"
 
-echo "Instância '$NOME_INSTANCIA' solicitada com sucesso!"
-echo "Aguarde ~2 minutos e localize o IPv4 público no console EC2."
+echo "Resolved AL2023 AMI: ${AMI_ID}"
+
+# -----------------------------------------------------------------------------
+# STEP 4 — Build User Data script and launch EC2 with IMDSv2 enforced
+# -----------------------------------------------------------------------------
+USER_DATA_SCRIPT="$(cat <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+dnf -y install httpd
+systemctl enable --now httpd
+echo '<!DOCTYPE html><html><body><h1>Hello from your EC2 Web Server!</h1></body></html>' > /var/www/html/index.html
+EOF
+)"
+
+INSTANCE_ID="$(aws ec2 run-instances \
+  --instance-type "${INSTANCE_TYPE}" \
+  --image-id "${AMI_ID}" \
+  --security-group-ids "${SECURITY_GROUP_ID}" \
+  --key-name "${KEY_PAIR_NAME}" \
+  --metadata-options "HttpTokens=required,HttpEndpoint=enabled,HttpPutResponseHopLimit=1" \
+  --block-device-mappings '[{"DeviceName":"/dev/xvda","Ebs":{"Encrypted":true,"VolumeType":"gp3","DeleteOnTermination":true}}]' \
+  --tag-specifications "ResourceType=instance,Tags=[{Key=Name,Value=${INSTANCE_NAME}},{Key=Environment,Value=lab}]" \
+  --user-data "${USER_DATA_SCRIPT}" \
+  --query "Instances[0].InstanceId" \
+  --output text)"
+
+echo "Instance '${INSTANCE_NAME}' launched successfully: ${INSTANCE_ID}"
+echo "Wait ~2 minutes and inspect the public IPv4 in the EC2 Console."

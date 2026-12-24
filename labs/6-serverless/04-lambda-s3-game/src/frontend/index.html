@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jogo de Adivinhação - Serverless AWS</title>
+    <title>Jogo de Adivinhação — Serverless AWS</title>
     <style>
       body {
         font-family: 'Arial', sans-serif;
@@ -29,7 +29,7 @@
         font-size: 2.2em;
         margin-bottom: 20px;
         color: #ffdd57;
-        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
       }
       p {
         font-size: 1.1em;
@@ -65,7 +65,7 @@
       }
       #resultado {
         margin-top: 25px;
-        font-size: 1.6em;
+        font-size: 1.4em;
         font-weight: bold;
         color: #ffdd57;
         min-height: 1.8em;
@@ -77,50 +77,53 @@
         border-top: 1px solid #555;
         padding-top: 15px;
       }
-      .cloud-logo { color: #4facfe; font-weight: bold; }
     </style>
   </head>
   <body>
     <div class="container">
       <h2>Jogo de Adivinhação</h2>
-      <p>Eu pensei em um número entre <strong>1 e 10</strong>.<br>Você consegue adivinhar qual é?</p>
-      
+      <p>Eu pensei em um número entre <strong>1 e 10</strong>.<br />Você consegue adivinhar qual é?</p>
+
       <input type="number" id="palpite" min="1" max="10" placeholder="?" />
-      <br>
-      <button onclick="enviarPalpite()">Tentar Sorte</button>
-      
+      <br />
+      <button type="button" onclick="enviarPalpite()">Tentar Sorte</button>
+
       <div id="resultado"></div>
-      
+
       <footer>
-        <p>Escola da Nuvem💙 - Caio Cesar</p>
+        <p>AWS Labs Portfolio — Caio Cesar</p>
       </footer>
     </div>
 
     <script>
-      function enviarPalpite() {
-        const palpite = document.getElementById("palpite").value;
+      async function enviarPalpite() {
+        const palpite = document.getElementById("palpite").value.trim();
         const resultadoDiv = document.getElementById("resultado");
-        
-        if(!palpite) {
-            resultadoDiv.innerText = "Digite um número!";
-            return;
+
+        if (!palpite) {
+          resultadoDiv.textContent = "Digite um número entre 1 e 10!";
+          return;
         }
 
-        resultadoDiv.innerText = "Consultando AWS...";
+        resultadoDiv.textContent = "Consultando AWS...";
 
-        // Substitua abaixo pelo seu Invoke URL do API Gateway
-        // Exemplo: https://xxxxxxxxxx.execute-api.us-east-1.amazonaws.com/prod/jogo
-        const url = "<SUA_INVOKE_URL>/jogo?palpite=" + palpite;
+        // Replace with your API Gateway Invoke URL before deploying
+        // Example: https://<api-id>.execute-api.us-east-1.amazonaws.com/prod
+        const apiBase = "<YOUR_API_GATEWAY_URL>";
+        const url = `${apiBase}/jogo?palpite=${encodeURIComponent(palpite)}`;
 
-        fetch(url)
-          .then((response) => response.json())
-          .then((data) => {
-            resultadoDiv.innerText = "Resultado: " + data.resultado;
-          })
-          .catch((error) => {
-            console.error("Erro:", error);
-            resultadoDiv.innerText = "Erro ao comunicar com a API Serverless.";
-          });
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+          if (!response.ok) {
+            resultadoDiv.textContent = data.resultado || `Erro HTTP ${response.status}`;
+            return;
+          }
+          resultadoDiv.textContent = `Resultado: ${data.resultado}`;
+        } catch (error) {
+          console.error("Erro:", error);
+          resultadoDiv.textContent = "Erro ao comunicar com a API Serverless.";
+        }
       }
     </script>
   </body>

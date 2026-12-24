@@ -5,96 +5,128 @@
 
 # Lab 02 — DynamoDB Serverless CRUD: API Gateway & Lambda (Boto3)
 
+![Domain](https://img.shields.io/badge/Domain-Database-FF9900?style=flat-square&logo=amazonaws&logoColor=white)
+![Level](https://img.shields.io/badge/Level-Intermediate-F59E0B?style=flat-square)
+![Type](https://img.shields.io/badge/Type-Full--Stack%20Serverless-232F3E?style=flat-square)
+
 ## 🚀 Summary
-Development of an end-to-end Serverless (Full-Stack) environment maneuvering native database transactions. This laboratory delineates the construction of an autonomous CRUD (Create, Read, Update, Delete) engine leveraging microservices across **AWS Lambda (Python/Boto3)** interacting directly with **Amazon DynamoDB**, projecting access globally via RESTful **API Gateway** consumed purely by a static web layer deployed traversing **Amazon S3**.
+
+End-to-end serverless full-stack CRUD application backed by **Amazon DynamoDB**. The architecture connects a static HTML/CSS/JS web frontend on **Amazon S3** to an **Amazon API Gateway** HTTP API proxying requests to **AWS Lambda (Python/Boto3)** for `Create`, `Read`, `Update`, and `Delete` operations with pay-per-use scaling.
 
 ---
 
 ## 💼 Real-World Use Case
-- **Industry:** E-commerce / Corporate Internal Systems (HR Tech)
-- **Problem:** An HR department internally maintains a monolithic legacy directory system. The underlying MySQL hardware mounted onto dedicated servers chokes during simultaneous heavy payload requests and demands weekly manual architectural patching loops causing downtime. Moreover, static servers inherently operate generating fixed operational burn rates irregardless of idle weekend intervals.
-- **Solution:** A radical transformation migrating toward an Event-Driven Architecture (Serverless). I stripped the visual components and hosted them as unalterable `.html/.js` clusters inside isolated Amazon S3 buckets, negating complete underlying server infiltration risks. End-user interactions strike pure HTTP requests tunnelled against an armored API Gateway perimeter. The Gateway systematically triggers Python Lambda functions that inject logic flows executing raw write/read capabilities operating blisteringly fast targeting internal DynamoDB arrays. I achieved dynamic adjustments and strictly zero overhead cost unless actively engaged per payload.
+
+- **Industry:** E-commerce / Internal Enterprise Tools
+- **Problem:** An internal product catalog runs on a dedicated virtual server with a self-managed relational database, creating fixed idle hosting costs, weekly OS patching overhead, and bottlenecks during sudden traffic bursts.
+- **Solution:** Refactor into a fully serverless event-driven architecture: serve static UI assets from **Amazon S3**, expose REST routes through **API Gateway**, process business logic in **AWS Lambda (Boto3)**, and persist records in **Amazon DynamoDB** with On-Demand capacity.
 
 ---
 
 ## 🎯 Learning Objectives
 
-- Forge solid independent arrays across **Amazon DynamoDB** mitigating transactional bottlenecks standardizing configurations driven entirely through baseline `Partition Key` vectors.
-- Deploy robust serverless endpoints employing **AWS Lambda** encapsulating intrinsic `Boto3` native translation methods routing classical REST events to structural AWS database APIs (`put_item`, `scan`, `delete_item`).
-- Construct public-facing HTTP perimeter paths marshalling inbound request domains navigating **API Gateway** components, establishing logical payloads via pure `ANY` generic integrations straight toward physical execution elements.
-- Secure active cross-origin communication logic deploying explicit browser validation policies leveraging **CORS** inside an **Amazon S3 Static Website** architecture.
+- Model an **Amazon DynamoDB** table with a String `id` partition key in On-Demand capacity mode.
+- Implement a hardened Python **AWS Lambda** backend ([src/backend/lambda_function.py](./src/backend/lambda_function.py)) using Boto3 (`put_item`, `get_item`, `update_item`, `delete_item`, paginated `scan`) with conditional writes and structured logging.
+- Configure **Amazon API Gateway** HTTP API routes and **CORS** headers for cross-origin browser requests.
+- Host an XSS-safe static frontend ([src/frontend/](./src/frontend/)) consuming the API via `fetch()`.
 
 ---
 
 ## 🛠️ AWS Services Used
 
-| Service | Task Role |
-|---------|-----------|
-| **Amazon DynamoDB** | Fundamental enterprise NoSQL data core manipulating raw fault-tolerant parameters safely. |
-| **AWS Lambda** | Intermediate temporal computational execution bridge converting broad HTTP requests to explicit core database manipulation events natively. |
-| **Amazon API Gateway** | Public-facing shielding interface orchestrating event transmission securely. |
-| **Amazon S3** | Zero-cost monolithic host allocating infinitely distributed GUI base artifacts permanently mitigating downtime risks reliably. |
+| Service | Role in Lab |
+| --- | --- |
+| **Amazon DynamoDB** | Managed NoSQL key-value/document database storing product records. |
+| **AWS Lambda** | Stateless Python/Boto3 compute layer handling REST CRUD operations. |
+| **Amazon API Gateway** | Managed HTTP API entry point handling routing, stages, and CORS. |
+| **Amazon S3** | Durable static web hosting for the HTML/CSS/JS frontend. |
 
 ---
 
-## 🏗️ Architectural Solution Flow
+## 🏗️ Solution Architecture
 
 <div align="center">
-  <img src="./assets/architecture-dynamodb-lambda-crud.drawio.png" alt="Solution Architecture" width="700">
+  <img src="./assets/architecture-dynamodb-lambda-crud.drawio.webp" alt="Serverless CRUD architecture with S3 frontend, API Gateway, AWS Lambda, and DynamoDB" width="700">
 </div>
+
+---
+
+## 🔒 Security & Well-Architected
+
+- **Controls implemented in this lab:**
+  - Backend [src/backend/lambda_function.py](./src/backend/lambda_function.py) reads `TABLE_NAME` and `ALLOWED_ORIGIN` from environment variables (no hardcoded table names or wildcard CORS in production), uses `ConditionExpression` to avoid race conditions, paginates `scan`, and handles `ClientError` cleanly.
+  - Frontend [src/frontend/script.js](./src/frontend/script.js) builds DOM elements via `document.createElement` and `textContent` (eliminating DOM XSS) and uses `encodeURIComponent` with a sanitized `<YOUR_API_GATEWAY_URL>` placeholder.
+  - Lambda execution trust policy ([src/backend/trust-policy.json](./src/backend/trust-policy.json)) is scoped to `lambda.amazonaws.com`.
+- **Production Hardening:**
+  - Place **Amazon CloudFront + Origin Access Control (OAC)** in front of a **private S3 bucket** (eliminating public S3 website hosting) and enforce HTTPS.
+  - Add **Amazon Cognito JWT Authorizer** and **AWS WAF** + throttling on API Gateway; replace `table.scan()` with indexed `Query` patterns and enable **DynamoDB Point-in-Time Recovery (PITR)** + KMS encryption.
 
 ---
 
 ## 🖥️ Lab Steps
 
-### 1. 📋 Foundational Database Forging (DynamoDB Array)
-- **Action:** Generating base table fundamental matrix logic.
-- **Parametric Setup:** I defined the table architecture provisioning strictly On-Demand capacities avoiding idle server billing loops, and establishing explicitly a target tracking logic strictly mapping the basic string `id` to dictate the Primary Key framework.
+### 1. 📋 DynamoDB Table Provisioning
 
-### 2. 🧠 Back-End Computation Grid (Lambda & IAM)
-- **Action:** Minting bridging Python 3 logic execution matrices.
-- **Constraints & Access Paths:** I mapped computational domains isolated lacking operational access vectors initially. I then engineered systematic Policies (IAM Policies) merging physically upon Function boundaries embedding absolute strict variables explicitly targeting (`dynamodb:*`) narrowly confined to my unique Target ARN, effectively preventing unauthorized data manipulation parameters externally.
-- **Handler Configuration:** I wrote the core python scripts intercepting injected elements from the browser (`event['httpMethod']`). Active evaluations processing `POST` parameters invoke Boto3 pushing the data into DynamoDB (`put_item()`), while parameters translating to `GET` performed complete matrix read sweeps efficiently executing native `scan()` functions.
-*(The complete routing matrix remains physically bound encapsulating target directories mapping `/src/` externally).*
+- **Action:** Created an On-Demand DynamoDB table with Partition Key `id` (`String`).
 
-### 3. 🌐 Boundary Exposure Integrity (API Gateway)
-- **Action:** I bridged the raw programming configurations utilizing managed REST endpoint layers directly.
-- **Configuration:** I designed an empty integration mapping tunneling integration actively pinging generic downstream `ANY` Lambda integration protocols properly. 
-- **Lateral Trust Integrity (CORS):** I deployed implicit header mapping to clear browser blockades handling target parameters Cross-Origin paths (`Access-Control-Allow-Origin`), unlocking generic standard vectors like (`GET/POST/OPTIONS`) properly cleanly safely reliably flawlessly. *(Cleaned)* I mapped CORS headers safely allowing external HTTP origins.
+### 2. 🧠 Lambda Backend & Least-Privilege IAM Role
 
-### 4. 💻 Seamless Universal Deployment (S3 Frontend Edge)
-- **Action:** I completed the transaction component deploying simple uncompiled visual assets.
-- **Configuration:** I submitted the underlying `index.html` file into the active unconstrained public S3 node. I explicitly appended the target Invoke URL generated by the API gateway mapping it securely to Javascript `fetch()` blocks resulting in clicks processing organic native Dynamo fields properly successfully functionally gracefully. *(Cleaned)* I appended the target API Gateway URL to the static HTML executing clean functional Javascript operations spanning my DynamoDB tables.
+- **Action:** Created the Lambda execution role using [src/backend/trust-policy.json](./src/backend/trust-policy.json) and attached least-privilege DynamoDB permissions scoped to the target table ARN.
+- **Implementation:** Deployed [src/backend/lambda_function.py](./src/backend/lambda_function.py) setting `TABLE_NAME` and `ALLOWED_ORIGIN` as Lambda environment variables.
+
+### 3. 🌐 API Gateway Routing & CORS
+
+- **Action:** Configured an API Gateway HTTP API with routes for `GET /produtos`, `POST /produtos`, `GET /produtos/{id}`, `PUT /produtos/{id}`, and `DELETE /produtos/{id}`, plus explicit CORS headers for the frontend origin.
+
+### 4. 💻 Static Frontend Deployment
+
+- **Action:** Configured `<YOUR_API_GATEWAY_URL>` in [src/frontend/script.js](./src/frontend/script.js) and deployed [src/frontend/index.html](./src/frontend/index.html), [src/frontend/style.css](./src/frontend/style.css), and `script.js` to Amazon S3 to validate full CRUD operations end to end.
 
 ---
 
-## 📸 Execution Evidences
+## 📸 Execution Evidence
 
-### 1. Active operational GUI writing JSON variables via API endpoints from S3 static architecture
-<img src="./assets/Gerenciador-de-Produtos.png" width="100%">
+### 1. Product Manager web interface executing CRUD operations against DynamoDB via API Gateway
+
+<img src="./assets/Gerenciador-de-Produtos.webp" alt="Product Manager web interface performing serverless CRUD operations on DynamoDB" width="100%">
 
 > [!IMPORTANT]
-> Specific URLs masking transaction environments were obscured systematically enforcing enterprise baseline security guidelines.
+> Real API Gateway invoke URLs were replaced with placeholders following security best practices.
 
 ---
 
 ## 💡 Key Learnings
 
-- **Serverless Paradigm Realization (Abrupt Compute Deflation):** I proved that executing explicitly isolated structures segregating S3 rendering visual frontends bounding HTTP requests against structured Gateways directing execution loads traversing isolated Lambda execution points permanently storing metadata looping deeply toward DynamoDB elements radically exterminates core management burdens mathematically. Zero network engagement organically ensures absolute zero cost expenditures daily.
-- **Absolute Zero Trust Foundations:** Discarding meticulous Role mappings connecting Lambda logic spanning DynamoDB tables decisively enforces Cloud Rejection logics actively cleanly successfully properly flawlessly naturally efficiently securely precisely strictly natively. *(Cleaned)* I observed that natively AWS denies connections; binding `dynamodb:*` to the Lambda IAM Role was crucial for the proxy integration to work effectively.
-- **Fluid Structural Flexibility:** By enhancing active frontend parameters driving specific fields adding specific `[Department]` rows against standard arrays inherently abandoned heavy backend refactoring delays entirely; Python simply translated the Javascript payload strings directly injecting target rows properly effortlessly completely natively robustly safely seamlessly efficiently intuitively organically organically safely explicitly dependably dynamically automatically inherently safely intrinsically flawlessly cleanly stably. *(Cleaned)* Python simply passed the new Javascript payload strings directly into DynamoDB structurally seamlessly.
+- **Zero idle compute overhead:** Combining S3, API Gateway, Lambda, and On-Demand DynamoDB eliminates server patching and charges strictly per request.
+- **Explicit IAM least privilege:** Lambda starts with zero DynamoDB access; scoping IAM actions to the specific table ARN enforces defense in depth.
+- **Secure full-stack boundaries:** Avoiding `innerHTML` with API responses prevents DOM XSS, while DynamoDB `ConditionExpression` prevents concurrent overwrite bugs.
 
 ---
 
-## 💰 Cost Awareness
+## 💰 Cost Awareness & Cleanup
 
 | Resource | Free Tier? | Estimated Cost |
-|----------|-----------|----------------|
-| Lambda | ✅ 1 Million requests/mo lifetime | $0.00 |
-| API Gateway | ✅ 1 Million calls/mo (First 12 Months) | $0.00 |
-| DynamoDB | ✅ 25 GB permanent storage arrays | $0.00 |
-| S3 | ✅ 5GB boundary outgoing traffic loops | $0.00 |
-| **Total** | | **$0.00** |
+| --- | --- | --- |
+| AWS Lambda | ✅ 1M requests/mo (always free) | $0.00 |
+| Amazon API Gateway | ✅ 1M HTTP API calls/mo (12 months) | $0.00 |
+| Amazon DynamoDB | ✅ 25 GB storage (always free) | $0.00 |
+| Amazon S3 | ✅ 5 GB storage (12 months) | $0.00 |
+| **Estimated Total** | | **$0.00** |
+
+**Teardown checklist:**
+
+1. Delete the **API Gateway** HTTP API.
+2. Delete the **AWS Lambda** function, its CloudWatch Log Group, and custom IAM Role.
+3. Delete the **DynamoDB** table and empty/delete the **S3** bucket.
+
+---
+
+## 🔗 References
+
+- [Amazon DynamoDB Developer Guide](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html)
+- [Working with HTTP APIs — Amazon API Gateway](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api.html)
+- [AWS Lambda with Python (Boto3)](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html)
+- [Technical Walkthrough: Serverless CRUD with DynamoDB, API Gateway & Lambda](https://labs.caiocesar.tec.br/post/crud-serverless-com-dynamodb-api-gateway-e-lambda-boto3-or-laboratorio-aws)
 
 ---
 
@@ -104,4 +136,4 @@ Development of an end-to-end Serverless (Full-Stack) environment maneuvering nat
 
 ---
 
-[← Return to Index](../../../README-en.md)
+[← Back to Index](../../../README-en.md)

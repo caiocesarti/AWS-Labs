@@ -1,20 +1,23 @@
 {
-"Version": "2008-10-17",
-"Id": "__default_policy_ID",
-"Statement": [
-{
-"Sid": "AllowS3ToPublishToTopic",
-"Effect": "Allow",
-"Principal": {
-"Service": "s3.amazonaws.com"
-},
-"Action": "SNS:Publish",
-"Resource": "ARN_DO_TOPICO_SNS",
-"Condition": {
-"ArnLike": {
-"aws:SourceArn": "ARN_DO_BUCKET_S3"
-}
-}
-}
-]
+  "Version": "2012-10-17",
+  "Id": "AllowS3BucketPublishPolicy",
+  "Statement": [
+    {
+      "Sid": "AllowS3ToPublishToTopic",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "s3.amazonaws.com"
+      },
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:us-east-1:123456789012:s3-audit-topic",
+      "Condition": {
+        "ArnLike": {
+          "aws:SourceArn": "arn:aws:s3:::audit-source-bucket-<UNIQUE_ID>"
+        },
+        "StringEquals": {
+          "aws:SourceAccount": "123456789012"
+        }
+      }
+    }
+  ]
 }

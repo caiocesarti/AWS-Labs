@@ -5,131 +5,177 @@
 
 # Lab 01 — Introduction to Amazon S3: Bucket Policies and Versioning
 
+![Domain](https://img.shields.io/badge/Domain-Storage-FF9900?style=flat-square&logo=amazonaws&logoColor=white)
+![Level](https://img.shields.io/badge/Level-Intermediate-F59E0B?style=flat-square)
+![Type](https://img.shields.io/badge/Type-Hands--On%20%2B%20Policy-232F3E?style=flat-square)
+
 ## 🚀 Summary
-Deployment of granular shielding protocols targeting enterprise native object storage (Amazon S3). This architecture charts strict JSON Bucket Policies, demonstrates holistic border closures leveraging Block Public Access (BPA), and guarantees core Disaster Recovery (DR) fallback utilizing deep Object Versioning layers.
+
+Deployment of granular access controls and data-resilience safeguards on **Amazon S3**. This lab configures least-privilege **JSON Bucket Policies**, validates **Block Public Access (BPA)** precedence, tests role-based object access from an **EC2** instance via **AWS Systems Manager (SSM)**, and demonstrates point-in-time recovery using **Object Versioning**.
 
 ---
 
 ## 💼 Real-World Use Case
-- **Industry:** Healthcare Datacenters / Financial Institutions
-- **Problem:** Enterprise backend components constantly generate highly sensitive PDF reports pushing them dynamically toward S3 buckets. "Leaky S3 buckets" constantly plague modern tech headlines mostly due to massive public data exposure. Furthermore, misconfigured code automations arbitrarily trigger horrific accidental file overwriting/deletion cycles resulting in significant losses.
-- **Solution:** Enforcing absolute operational lockdown. The underlying global lock (BPA) universally denies any unauthorized internet request inherently. Secondly, a surgically molded JSON `Bucket Policy` formally whitelists data writes *purely* from internal organizational IAM ARNs. Finally, `Object Versioning` acts as the last barrier—whenever aggressive scripts command a "delete" call, Amazon S3 merely overlays a holographic label (*Delete Marker*), granting the team instantaneous zero-friction restoration pathways spanning historic logs.
+
+- **Industry:** Healthcare / Financial Services
+- **Problem:** Backend services write sensitive PDF reports to S3 buckets. Misconfigured bucket policies frequently lead to accidental public data exposure, while faulty automation scripts can overwrite or delete business-critical files.
+- **Solution:** Combine **Block Public Access (BPA)** with a least-privilege JSON **Bucket Policy** that authorizes reads/writes exclusively from an internal IAM Instance Profile Role, and enable **Object Versioning** so deletions create reversible *Delete Markers* rather than immediately erasing data.
 
 ---
 
 ## 🎯 Learning Objectives
 
-- Architect core data repository structures actively preventing major digital breaches (*Security By Design*).
-- Systematically conquer **Block Public Access (BPA)** mechanics understanding deep structural precedence overrides.
-- Draft and attach unforgiving cross-perimeter boundaries running **Bucket Policies (JSON)** chaining read/write capabilities exclusively to recognized entities.
-- Subvert disastrous operational wipeouts by turning on absolute mathematical safeguards leveraging continuous **Object Versioning**.
-- Command endpoints actively via native **AWS CLI** parameters fired from temporary EC2 execution shells validating internal boundary borders.
+- Enforce **Block Public Access (BPA)** and verify its precedence over bucket ACLs and policies.
+- Author and attach a least-privilege JSON **Bucket Policy** scoping `s3:GetObject` and `s3:PutObject` to a specific IAM Role ARN.
+- Validate bucket access over **AWS Systems Manager (SSM) Session Manager** and **AWS CLI** without static IAM access keys or open SSH ports.
+- Enable **Object Versioning** and test recovery from *Delete Markers* versus permanent deletion by `Version ID`.
 
 ---
 
 ## 🛠️ AWS Services Used
 
 | Service | Role in Lab |
-|---------|-------------|
-| **Amazon S3** | Foundational storage core protecting structured data arrays enforced by proprietary rule logic frameworks. |
-| **Amazon EC2** | Evaluates real-time external interactions simulating application APIs requesting/pushing assets dynamically without SSH via Systems Manager. |
-| **AWS IAM** | Absolute backbone engine restricting overarching endpoint identities preventing static credential leakage using Service Roles. |
+| --- | --- |
+| **Amazon S3** | Private object store protected by BPA, Bucket Policies, and Object Versioning. |
+| **Amazon EC2** | Client workload testing programmatic read/write operations via AWS CLI. |
+| **AWS Systems Manager** | Secure shell access (Session Manager) replacing direct SSH access. |
+| **AWS IAM** | Instance Profile Role providing short-lived credentials without static access keys. |
 
 ---
 
 ## 🏗️ Solution Architecture
 
 <div align="center">
-  <img src="./assets/architecture-s3-introduction.drawio.png" alt="Solution Architecture" width="700">
+  <img src="./assets/architecture-s3-introduction.drawio.webp" alt="Amazon S3 access control architecture with EC2 Instance Profile, Bucket Policy, and Versioning" width="700">
 </div>
+
+---
+
+## 🔒 Security & Well-Architected
+
+- **Controls implemented in this lab:**
+  - [src/bucket-policy.json](./src/bucket-policy.json) enforces **TLS-only transport** (`Deny` when `aws:SecureTransport: false`) alongside role-scoped access.
+  - Access from EC2 uses an **IAM Instance Profile** (short-lived STS credentials) and **SSM Session Manager** (zero exposed SSH ports).
+  - **Object Versioning** protects against accidental overwrites and destructive script bugs.
+- **Production Hardening:**
+  - Enable **Account-level Block Public Access** and **BucketOwnerEnforced** (ACLs disabled).
+  - Enforce **SSE-KMS (CMK)** with **S3 Bucket Keys**, add **S3 Gateway VPC Endpoint** for private routing without NAT charges, and audit sensitive reads with **CloudTrail Data Events** — see [iac/s3-secure-governance](../../../iac/s3-secure-governance/).
 
 ---
 
 ## 🖥️ Lab Steps
 
-### 1. 📦 Secure Repository Inception (S3 Setup)
-- **Action:** I generated the central root framework mapping `reportbucket-<id>`.
-- **Configuration:** I provisionally emitted ACL flexibilities purposely to analyze primitive human-error mechanisms. I tested base-nature uploads, proving default impenetrable structural behaviors natively exist.
+### 1. 📦 Private Bucket Setup
 
-### 2. 🛡️ Absolute Border Blockade Matrix (BPA)
-- **Action:** I executed a global lockdown across root environments.
-- **Verification:** Disabling BPA actively resurrected outdated ACL methodologies, clarifying natively exactly *why* modern cloud infrastructures globally lock this value explicitly as a golden standard.
+- **Action:** Provisioned `reportbucket-<id>` and uploaded [src/sample-file.txt](./src/sample-file.txt) to establish a baseline private object.
 
-### 3. 📝 Formatting Bucket Policies
-- **Requirement:** Deny external requests but systematically carve tunnels exclusively accepting internal EC2 traffic.
-- **Action:** I implemented the *AWS Policy Generator* creating structured templates tying explicit `PutObject` and `GetObject` privileges exclusively referencing my EC2 instance profile ARN.
-- **Result:** Hostile subnets, differing AWS organizational members, or external networks dropped immediately, denied effectively cleanly.
+### 2. 🛡️ Block Public Access (BPA) Verification
 
-### 4. 💻 Practical Proof of Concept via CLI (Live Test)
-- **Action:** I infiltrated the operating instance seamlessly invoking a temporary *Systems Manager* shell without managing SSH keys.
-- **CLI Commands:** I successfully submitted records routing routing checks calling `aws s3 ls` and evaluating `aws s3 cp`.
-- **Validation:** Executing a public URL direct request generated brutal Access Denied protocol flags validating perimeter resilience efficiently statically beautifully strictly effectively flawlessly properly. *(Removed adverbs)* Executing a public URL request returned Access Denied, validating organic perimeter resilience.
+- **Action:** Verified how **Block Public Access** overrides legacy ACLs and public policy statements by default.
 
-### 5. ⏱️ Data Resilience and Disaster Safety (Versioning)
-- **Action:** I enabled absolute data historical preservation cycles (Versioning).
-- **Logical Deletion Analysis:** I called an API deletion request which theoretically "vanished" physical documents, whilst structurally injecting a protective `Delete Marker` obscuring live visibility.
-- **Restoration Paradigm:** Extracting the Delete Marker manually regenerated baseline visibility instantaneously. Erasing explicit `Version IDs` entirely purged target records completing true lifecycle destruction.
+### 3. 📝 Least-Privilege Bucket Policy
+
+- **Action:** Authored [src/bucket-policy.json](./src/bucket-policy.json) granting `s3:GetObject` and `s3:PutObject` exclusively to the EC2 Instance Profile Role while denying non-TLS traffic (`aws:SecureTransport: false`).
+
+### 4. 💻 End-to-End Validation via SSM & AWS CLI
+
+- **Action:** Connected to the EC2 instance via **SSM Session Manager** and ran `aws s3 ls` and `aws s3 cp` to verify authorized role access, while confirming unauthenticated HTTP requests receive `AccessDenied`.
+
+### 5. ⏱️ Object Versioning & Recovery
+
+- **Action:** Enabled **Object Versioning**, deleted the test object to observe the injected *Delete Marker*, restored visibility by removing the marker, and finally performed a permanent deletion targeting the explicit `Version ID`.
 
 ---
 
 ## 📸 Execution Evidence
 
-### 1. Seamless integration confirming boundary checks utilizing Systems Manager
-<img src="./assets/Systems-Manager-Access.png" width="100%">
+<details>
+<summary><b>📸 Expand all 12 execution screenshots</b></summary>
 
-### 2. Visualizing the initial test object uploaded to the S3 bucket
-<img src="./assets/reportbucket-sample-file-txt.png" width="100%">
+### 1. SSM Session Manager access verifying AWS CLI connectivity without SSH
 
-### 3. Generating structural JSON rule frameworks for S3 permissions
-<img src="./assets/AWS-Policy-Generator-s3.png" width="100%">
+<img src="./assets/Systems-Manager-Access.webp" alt="SSM Session Manager terminal verifying EC2 access to S3 via AWS CLI" width="100%">
 
-### 4. Mapping explicit policy architectures checking target ARNs
-<img src="./assets/AWS-Policy-Generator-s3-json.png" width="100%">
+### 2. Initial test object uploaded to the S3 bucket
 
-### 5. Process of updating the policy directly in the S3 console
-<img src="./assets/S3-bucket-S3-policy-update.png" width="100%">
+<img src="./assets/reportbucket-sample-file-txt.webp" alt="Amazon S3 console displaying sample-file.txt uploaded to the bucket" width="100%">
 
-### 6. Confirmation of bucket policy successfully applied
-<img src="./assets/policy-edit-bucket-S3.png" width="100%">
+### 3. AWS Policy Generator configured for S3 bucket permissions
 
-### 7. Initializing version tracking for cloud resilience
-<img src="./assets/S3-bucket-S3-versioning.png" width="100%">
+<img src="./assets/AWS-Policy-Generator-s3.webp" alt="AWS Policy Generator interface building S3 bucket policy statements" width="100%">
 
-### 8. Details of an object with active versioning and metadata
-<img src="./assets/S3-bucket-S3-version-sample-file.png" width="100%">
+### 4. Generated JSON policy document scoped to target ARNs
 
-### 9. Full list of historical versions linked to a single object
-<img src="./assets/sample-file-txt-Object-in-S3-bucket-versions.png" width="100%">
+<img src="./assets/AWS-Policy-Generator-s3-json.webp" alt="Generated JSON S3 bucket policy document scoped to target ARNs" width="100%">
 
-### 10. Object deletion process for Delete Marker testing
-<img src="./assets/Delete-objects-S3-bucket.png" width="100%">
+### 5. Updating the Bucket Policy in the Amazon S3 console
 
-### 11. S3 preventing deletions through isolated Delete Markers
-<img src="./assets/-S3-bucket-S3-Delete-Marker.png" width="100%">
+<img src="./assets/S3-bucket-S3-policy-update.webp" alt="Amazon S3 console bucket policy editor during policy update" width="100%">
 
-### 12. Permanently deleting the file by targeting the physical version
-<img src="./assets/S3-bucket-permanently-delete.png" width="100%">
+### 6. Confirmation of applied Bucket Policy
+
+<img src="./assets/policy-edit-bucket-S3.webp" alt="Amazon S3 console confirming the updated bucket policy is active" width="100%">
+
+### 7. Enabling Object Versioning on the bucket
+
+<img src="./assets/S3-bucket-S3-versioning.webp" alt="Amazon S3 console enabling Bucket Versioning" width="100%">
+
+### 8. Versioned object properties and metadata
+
+<img src="./assets/S3-bucket-S3-version-sample-file.webp" alt="Amazon S3 object details displaying assigned Version ID and metadata" width="100%">
+
+### 9. Historical version listing for `sample-file.txt`
+
+<img src="./assets/sample-file-txt-Object-in-S3-bucket-versions.webp" alt="List of historical versions associated with sample-file.txt in S3" width="100%">
+
+### 10. Deleting the object to trigger a Delete Marker
+
+<img src="./assets/Delete-objects-S3-bucket.webp" alt="Amazon S3 delete confirmation screen demonstrating logical deletion" width="100%">
+
+### 11. Delete Marker preserving the underlying object version
+
+<img src="./assets/-S3-bucket-S3-Delete-Marker.webp" alt="Amazon S3 console displaying Delete Marker preserving prior object version" width="100%">
+
+### 12. Permanent deletion targeting the explicit Version ID
+
+<img src="./assets/S3-bucket-permanently-delete.webp" alt="Amazon S3 permanent deletion screen targeting specific object Version ID" width="100%">
+
+</details>
 
 > [!IMPORTANT]
-> Selected core infrastructure identifiers were masked shielding public repository integrity.
+> Account and bucket identifiers were masked following public repository security best practices.
 
 ---
 
 ## 💡 Key Learnings
 
-- **Sovereign Cloud Precedence:** I proved that BPA dominates S3 boundaries aggressively. Broad logic settings modeling relaxed ACL policies inherently break upon striking Global BPA barriers demanding absolute internet-silence natively.
-- **Destruction as Strategic Deception:** I learned that mature S3 layers strip absolute data-destruction capabilities globally covering them dynamically within Delete Markers. Object versions definitively established the ultimate anti-wiper safety net halting malicious automations automatically effortlessly appropriately.
-- **Immutable Identity Integration:** I realized that mapping pure `Service Roles` into raw JSON formats infinitely supersedes antiquated hardcoded developer CLI key architectures (Access Keys) removing physical structural data footprint flaws smoothly perfectly comfortably properly properly optimally dynamically explicitly inherently completely smartly strictly dependably securely cleanly natively robustly dependably flawlessly dependably functionally dependably. *(Cleaned)* I realized that mapping pure `Service Roles` into JSON Policies eliminates the risks of static Access Keys entirely.
+- **Block Public Access precedence:** BPA acts as an account- and bucket-level guardrail that overrides permissive ACLs or policies.
+- **Reversible deletions via Versioning:** Standard `DeleteObject` calls on versioned buckets insert *Delete Markers* rather than destroying data, providing fast recovery against operational mistakes.
+- **Role-based authentication eliminates static keys:** Granting S3 access to an EC2 Instance Profile Role avoids storing long-lived IAM access keys on disk.
 
 ---
 
-## 💰 Cost Awareness
+## 💰 Cost Awareness & Cleanup
 
 | Resource | Free Tier? | Estimated Cost |
-|----------|-----------|----------------|
-| S3 Standard | ✅ 5GB / 2,000 PUTs / 20,000 GETs | $0.00 |
-| EC2 (t2.micro) | ✅ 750h/mo (12 months) | $0.00 |
-| **Total** | | **$0.00** |
+| --- | --- | --- |
+| S3 Standard | ✅ 5 GB / 2,000 PUTs / 20,000 GETs | $0.00 |
+| EC2 (`t3.micro`) | ✅ 750h/mo (12 months) | $0.00 |
+| **Estimated Total** | | **$0.00** |
+
+**Teardown checklist:**
+
+1. Empty all object versions and *Delete Markers* in the S3 bucket (`Empty bucket`), then delete the bucket.
+2. Terminate the test EC2 instance and delete the lab IAM Role/Instance Profile.
+
+---
+
+## 🔗 References
+
+- [Bucket Policies and User Policies — Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-iam-policies.html)
+- [Blocking Public Access to Your Amazon S3 Storage](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html)
+- [Using Versioning in S3 Buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html)
+- [Terraform Reference Module: `iac/s3-secure-governance`](../../../iac/s3-secure-governance/)
 
 ---
 
@@ -139,4 +185,4 @@ Deployment of granular shielding protocols targeting enterprise native object st
 
 ---
 
-[← Return to Index](../../../README-en.md)
+[← Back to Index](../../../README-en.md)

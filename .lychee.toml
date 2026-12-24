@@ -1,0 +1,24 @@
+# Lychee link checker configuration
+accept = [200, 204, 206, 429]
+timeout = 20
+max_retries = 2
+retry_wait_time = 2
+max_concurrency = 16
+include_verbatim = false
+
+exclude = [
+  "^mailto:",
+  "localhost",
+  "127\\.0\\.0\\.1",
+  "169\\.254\\.169\\.254",
+  "example\\.com",
+  "<[^>]+>",
+  "YOUR_API_GATEWAY_URL",
+  "YOUR_CLOUDFRONT_DOMAIN",
+  "https://www\\.linkedin\\.com/in/"
+]
+
+exclude_path = [
+  "CHANGELOG.md",
+  ".git"
+]

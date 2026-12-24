@@ -1,20 +1,23 @@
 {
-"Version": "2012-10-17",
-"Id": "__default_policy_ID",
-"Statement": [
-{
-"Sid": "AllowSNSToSendMessageToSQS",
-"Effect": "Allow",
-"Principal": {
-"Service": "sns.amazonaws.com"
-},
-"Action": "sqs:SendMessage",
-"Resource": "ARN_DA_FILA_SQS",
-"Condition": {
-"ArnEquals": {
-"aws:SourceArn": "ARN_DO_TOPICO_SNS"
-}
-}
-}
-]
+  "Version": "2012-10-17",
+  "Id": "AllowSNSToSQSPolicy",
+  "Statement": [
+    {
+      "Sid": "AllowSNSToSendMessageToSQS",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "sns.amazonaws.com"
+      },
+      "Action": "sqs:SendMessage",
+      "Resource": "arn:aws:sqs:us-east-1:123456789012:s3-audit-queue",
+      "Condition": {
+        "ArnEquals": {
+          "aws:SourceArn": "arn:aws:sns:us-east-1:123456789012:s3-audit-topic"
+        },
+        "StringEquals": {
+          "aws:SourceAccount": "123456789012"
+        }
+      }
+    }
+  ]
 }
