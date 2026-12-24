@@ -23,7 +23,7 @@
 
 ## Sobre
 
-Portfólio técnico de **Engenharia Cloud e DevSecOps na AWS**, com **35 laboratórios práticos** distribuídos em **7 domínios**, documentação bilíngue (PT/EN) padronizada, decisões explícitas de **Segurança & Well-Architected**, scripts endurecidos, módulos de **Infrastructure as Code (Terraform)** em [iac/](./iac/) e esteira **DevSecOps CI/CD** rígida.
+Repositório de **laboratórios práticos na AWS** organizados em **7 domínios** (**35 labs**), com documentação bilíngue (PT/EN), notas de **Segurança & Well-Architected**, scripts de referência, módulos **Terraform** em [iac/](./iac/) e validação automatizada via **CI/CD**.
 
 ---
 
@@ -57,7 +57,7 @@ Portfólio técnico de **Engenharia Cloud e DevSecOps na AWS**, com **35 laborat
   > Desligamento agendado de EC2 com filtro por tag (`AutoShutdown=true`), `DRY_RUN` e IAM ABAC
 
 - **04. [Full-Stack Serverless: Lambda + S3 + API Gateway](./labs/6-serverless/04-lambda-s3-game/)** | `🟡 Intermediário`
-  > Aplicação web serverless ponta a ponta com backend Python seguro e frontend S3
+  > Aplicação web serverless ponta a ponta com backend Python e frontend estático no S3
 
 - **05. [Mensageria Resiliente: SNS + SQS + DLQ](./labs/6-serverless/05-sns-sqs-dlq/)** | `🟡 Intermediário`
   > Pub/Sub assíncrono com isolamento de falhas via Dead-Letter Queue e políticas anti-Confused Deputy
@@ -194,7 +194,7 @@ Portfólio técnico de **Engenharia Cloud e DevSecOps na AWS**, com **35 laborat
 
 ## Infrastructure as Code (`/iac`)
 
-Módulos **Terraform** de referência endurecidos para produção e validados continuamente no CI (`terraform validate`, `TFLint`, `Trivy` e `Checkov`):
+Módulos **Terraform** de referência validados continuamente no CI (`terraform fmt/validate`, `TFLint`, `Trivy` e `Checkov`):
 
 | Módulo | Descrição |
 | --- | --- |
@@ -207,14 +207,14 @@ Veja a documentação completa em [iac/README.md](./iac/README.md).
 
 ---
 
-## Práticas DevSecOps & Governança
+## CI/CD, Segurança & Governança
 
-Este repositório aplica controles automatizados de engenharia sênior em todo PR e push:
+Controles automatizados executados em todo PR e push:
 
-- **Supply-Chain Hardening:** 100% das GitHub Actions pinadas em **commit SHA completo (40 hex)**, `permissions: {}` com menor privilégio por job, `persist-credentials: false`, `step-security/harden-runner`, `actionlint`, `zizmor`, **Dependabot** semanal e **OpenSSF Scorecard**.
-- **Secrets & SAST:** GitHub Secret Scanning + Push Protection, **Gitleaks**, **AWS Leak Guard**, **CodeQL** (Python, JavaScript, Actions), **Ruff**, **Bandit (SARIF)** e **ShellCheck**.
+- **Supply-Chain:** GitHub Actions pinadas em **commit SHA completo (40 hex)**, `permissions: {}` com menor privilégio por job, `persist-credentials: false`, `step-security/harden-runner`, `actionlint`, `zizmor`, **Dependabot** semanal e **OpenSSF Scorecard**.
+- **Secrets & SAST:** GitHub Secret Scanning + Push Protection, **Gitleaks**, **CodeQL** (Python, JavaScript, Actions), **Ruff**, **Bandit (SARIF)** e **ShellCheck**.
 - **IaC Security:** `terraform fmt/validate`, **TFLint**, **Trivy Config (SARIF)** e **Checkov (SARIF)**.
-- **Governança de Documentação:** [scripts/validate_repo.py](./scripts/validate_repo.py) verifica deterministamente paridade PT/EN, contrato canônico de seções, acessibilidade (`alt`), assets `.webp` (≤ 500 KB), zero órfãos, `markdownlint-cli2` e **Lychee** link checker.
+- **Documentação:** [scripts/validate_repo.py](./scripts/validate_repo.py) valida paridade PT/EN, estrutura das seções, atributos `alt`, assets `.webp` (≤ 500 KB) e arquivos órfãos, em conjunto com `markdownlint-cli2` e **Lychee**.
 
 ---
 
@@ -222,11 +222,11 @@ Este repositório aplica controles automatizados de engenharia sênior em todo P
 
 ```text
 AWS-Labs/
-├── .github/                  # Workflows DevSecOps, Dependabot, CODEOWNERS, Templates
-├── assets/                   # Banner otimizado (.webp) e Social Preview (OpenGraph)
-├── iac/                      # Módulos Terraform endurecidos e validados no CI
+├── .github/                  # Workflows CI/CD, Dependabot, CODEOWNERS, Templates
+├── assets/                   # Banner (.webp) e Social Preview (OpenGraph)
+├── iac/                      # Módulos Terraform de referência validados no CI
 ├── labs/<domain>/<nn-lab>/   # 35 laboratórios (README.md, README-en.md, src/, assets/)
-├── scripts/                  # Validador determinístico de governança (validate_repo.py)
+├── scripts/                  # Validador de estrutura e segurança (validate_repo.py)
 ├── CHANGELOG.md              # Histórico SemVer (Keep a Changelog)
 └── SECURITY.md               # Política de segurança e reporte privado
 ```

@@ -73,7 +73,7 @@ Asynchronous Messaging and Distributed Resilience: In this lab, I implemented th
   - Controlled outbound internet access for private subnets through a **NAT Gateway** while blocking unsolicited inbound connections.
 - **Production Hardening:**
   - Enable KMS-encrypted **VPC Flow Logs**, lock down the **Default Security Group**, and attach **Gateway VPC Endpoints** (S3/DynamoDB) to avoid NAT data-processing costs.
-  - Deploy **one NAT Gateway per AZ** for zonal fault isolation — see the hardened Terraform reference in [iac/vpc-multi-az](../../../iac/vpc-multi-az/).
+  - Deploy **one NAT Gateway per AZ** for zonal fault isolation — see the Terraform reference module in [iac/vpc-multi-az](../../../iac/vpc-multi-az/).
 
 ---
 

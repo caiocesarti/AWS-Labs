@@ -5,7 +5,7 @@
 
 # 🏗️ Infrastructure as Code (Terraform)
 
-This directory contains production-hardened **Terraform** reference modules that codify key AWS architectures from the hands-on labs following **AWS Well-Architected** Security and FinOps best practices.
+This directory contains **Terraform** reference modules that codify key AWS architectures from the hands-on labs following **AWS Well-Architected** Security and FinOps best practices.
 
 Every module is continuously validated in CI via `terraform fmt`, `terraform validate`, `TFLint`, `Trivy Config`, and `Checkov`.
 

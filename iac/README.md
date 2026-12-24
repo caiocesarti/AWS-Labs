@@ -5,9 +5,9 @@
 
 # 🏗️ Infrastructure as Code (Terraform)
 
-Este diretório contém módulos **Terraform** de referência que traduzem arquiteturas-chave dos laboratórios deste repositório para **IaC endurecido para produção**, aplicando os pilares de Segurança e FinOps do **AWS Well-Architected Framework**.
+Este diretório contém módulos **Terraform** de referência que traduzem arquiteturas-chave dos laboratórios deste repositório para **IaC**, seguindo boas práticas de Segurança e FinOps do **AWS Well-Architected Framework**.
 
-Todos os módulos são validados automaticamente no pipeline DevSecOps (`terraform fmt`, `terraform validate`, `TFLint`, `Trivy Config` e `Checkov`).
+Todos os módulos são validados automaticamente no CI (`terraform fmt`, `terraform validate`, `TFLint`, `Trivy Config` e `Checkov`).
 
 ## Módulos Disponíveis
 
