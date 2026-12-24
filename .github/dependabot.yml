@@ -30,3 +30,7 @@ updates:
     labels:
       - "dependencies"
       - "iac"
+    groups:
+      terraform-providers:
+        patterns:
+          - "*"

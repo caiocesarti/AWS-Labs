@@ -65,7 +65,7 @@ sequenceDiagram
 
 - **Controles aplicados no lab:**
   - Eliminação de credenciais estáticas permanentes em favor de tokens efêmeros via `sts:AssumeRole`.
-  - Script [src/assume_role.py](./src/assume_role.py) emite comandos `export AWS_*` efêmeros (sem gravar segredos em `~/.aws/credentials`), valida duração (900–43200s) e oferece modo `--format summary` mascarado.
+  - Script [src/assume_role.py](./src/assume_role.py) constrói uma `boto3.Session` estritamente em memória, valida a identidade assumida via `sts:GetCallerIdentity` e jamais imprime nem grava segredos em texto plano (`stdout` ou `~/.aws/credentials`).
 - **Endurecimento para produção (Production Hardening):**
   - Exigir `sts:ExternalId` (prevenção de *Confused Deputy*) e `aws:MultiFactorAuthPresent` na Trust Policy para roles cross-account.
   - Utilizar **endpoints STS regionais** (ex.: `sts.us-east-1.amazonaws.com`) e usar **OIDC Federation** em pipelines CI/CD em vez de chaves IAM.
