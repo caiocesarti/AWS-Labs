@@ -56,7 +56,7 @@ Serverless **FinOps and Cost Governance** automation: an **AWS Lambda (Python/Bo
 - **Controls implemented in this lab:**
   - **IAM ABAC ([src/iam-policy.json](./src/iam-policy.json)):** `ec2:StopInstances` and `ec2:TerminateInstances` are restricted exclusively to instances carrying `aws:ResourceTag/AutoShutdown = true`, and CloudWatch Logs permissions are scoped to the function log group.
   - **Code guardrails ([src/lambda_function.py](./src/lambda_function.py)):** Safe defaults (`ACTION=stop`, `DRY_RUN=true`) prevent accidental termination during testing or misconfiguration.
-  - **Infrastructure as Code:** Production-hardened Terraform version with SQS DLQ, KMS encryption, X-Ray tracing, and `reserved_concurrent_executions` in [iac/lambda-eventbridge-finops](../../../iac/lambda-eventbridge-finops/).
+  - **Infrastructure as Code:** Terraform reference module with SQS DLQ, KMS encryption, X-Ray tracing, and `reserved_concurrent_executions` in [iac/lambda-eventbridge-finops](../../../iac/lambda-eventbridge-finops/).
 - **Production Hardening:**
   - Protect the `AutoShutdown` tag with an AWS Organizations **SCP** in production accounts to prevent unintended shutdowns.
   - Attach an **SQS Dead-Letter Queue (DLQ)** and CloudWatch Alarm on Lambda `Errors` for operational alerting.

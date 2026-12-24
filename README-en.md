@@ -23,7 +23,7 @@
 
 ## About
 
-Production-minded **AWS Cloud Engineering & DevSecOps Portfolio** featuring **35 hands-on labs** across **7 AWS domains**, standardized bilingual documentation (EN/PT), explicit **Security & Well-Architected** trade-offs, hardened reference scripts, **Terraform Infrastructure as Code** under [iac/](./iac/), and a strict **DevSecOps CI/CD** pipeline.
+Hands-on **AWS labs** organized across **7 domains** (**35 labs**), featuring bilingual documentation (EN/PT), **Security & Well-Architected** notes, reference scripts, **Terraform** modules under [iac/](./iac/), and automated **CI/CD** checks.
 
 ---
 
@@ -57,7 +57,7 @@ Production-minded **AWS Cloud Engineering & DevSecOps Portfolio** featuring **35
   > Tag-scoped EC2 auto-shutdown (`AutoShutdown=true`), `DRY_RUN` safeguard, and IAM ABAC
 
 - **04. [Full-Stack Serverless: Lambda + S3 + API Gateway](./labs/6-serverless/04-lambda-s3-game/)** | `🟡 Intermediate`
-  > End-to-end serverless web app with hardened Python backend and S3 static frontend
+  > End-to-end serverless web app with Python backend and static S3 frontend
 
 - **05. [Resilient Messaging: SNS + SQS + DLQ](./labs/6-serverless/05-sns-sqs-dlq/)** | `🟡 Intermediate`
   > Asynchronous Pub/Sub with Dead-Letter Queue isolation and Confused-Deputy-safe policies
@@ -194,7 +194,7 @@ Production-minded **AWS Cloud Engineering & DevSecOps Portfolio** featuring **35
 
 ## Infrastructure as Code (`/iac`)
 
-Production-hardened **Terraform** reference modules continuously validated in CI (`terraform validate`, `TFLint`, `Trivy`, and `Checkov`):
+**Terraform** reference modules continuously validated in CI (`terraform fmt/validate`, `TFLint`, `Trivy`, and `Checkov`):
 
 | Module | Description |
 | --- | --- |
@@ -207,14 +207,14 @@ See full documentation in [iac/README-en.md](./iac/README-en.md).
 
 ---
 
-## DevSecOps & Governance Practices
+## CI/CD, Security & Governance
 
-Every PR and commit is verified against automated engineering gates:
+Automated checks executed on every PR and push:
 
-- **Supply-Chain Hardening:** 100% of GitHub Actions pinned to **full 40-char commit SHAs**, top-level `permissions: {}`, `persist-credentials: false`, `step-security/harden-runner`, `actionlint`, `zizmor`, weekly **Dependabot**, and **OpenSSF Scorecard**.
-- **Secrets & SAST:** GitHub Secret Scanning + Push Protection, **Gitleaks**, **AWS Leak Guard**, **CodeQL** (Python, JavaScript, Actions), **Ruff**, **Bandit (SARIF)**, and **ShellCheck**.
+- **Supply Chain:** GitHub Actions pinned to **full 40-char commit SHAs**, top-level `permissions: {}`, `persist-credentials: false`, `step-security/harden-runner`, `actionlint`, `zizmor`, weekly **Dependabot**, and **OpenSSF Scorecard**.
+- **Secrets & SAST:** GitHub Secret Scanning + Push Protection, **Gitleaks**, **CodeQL** (Python, JavaScript, Actions), **Ruff**, **Bandit (SARIF)**, and **ShellCheck**.
 - **IaC Security:** `terraform fmt/validate`, **TFLint**, **Trivy Config (SARIF)**, and **Checkov (SARIF)**.
-- **Documentation Governance:** [scripts/validate_repo.py](./scripts/validate_repo.py) deterministically enforces PT/EN parity, canonical section structure, image `alt` accessibility, `.webp` assets (≤ 500 KB), zero orphan files, `markdownlint-cli2`, and **Lychee** link verification.
+- **Documentation:** [scripts/validate_repo.py](./scripts/validate_repo.py) verifies PT/EN parity, section structure, image `alt` attributes, `.webp` assets (≤ 500 KB), and orphan files alongside `markdownlint-cli2` and **Lychee**.
 
 ---
 
@@ -222,11 +222,11 @@ Every PR and commit is verified against automated engineering gates:
 
 ```text
 AWS-Labs/
-├── .github/                  # DevSecOps workflows, Dependabot, CODEOWNERS, Templates
-├── assets/                   # Optimized banner (.webp) and OpenGraph Social Preview
-├── iac/                      # CI-validated, hardened Terraform modules
+├── .github/                  # CI/CD workflows, Dependabot, CODEOWNERS, Templates
+├── assets/                   # Banner (.webp) and OpenGraph Social Preview
+├── iac/                      # CI-validated Terraform reference modules
 ├── labs/<domain>/<nn-lab>/   # 35 labs (README.md, README-en.md, src/, assets/)
-├── scripts/                  # Deterministic governance validator (validate_repo.py)
+├── scripts/                  # Repository structure & security validator (validate_repo.py)
 ├── CHANGELOG.md              # SemVer history (Keep a Changelog)
 └── SECURITY.md               # Security policy and private vulnerability reporting
 ```

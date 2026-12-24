@@ -9,7 +9,7 @@
 
 Obrigado pelo interesse neste repositório!
 
-Este projeto é um **Portfólio Profissional de Engenharia Cloud & DevSecOps na AWS**. Por ser um portfólio autoral, **não aceito Pull Requests externos de código no momento**. Toda a arquitetura, código, IaC, pipelines DevSecOps e documentação são mantidos diretamente pelo autor.
+Este projeto é um **repositório pessoal de laboratórios práticos na AWS**. Por ser autoral, **não aceito Pull Requests externos de código no momento**. Toda a arquitetura, código, IaC, pipelines e documentação são mantidos diretamente pelo autor.
 
 ## Como interagir com este repositório
 
@@ -26,7 +26,7 @@ Este projeto é um **Portfólio Profissional de Engenharia Cloud & DevSecOps na 
 
 Thank you for your interest in this repository!
 
-This project serves as a **Personal AWS Cloud Engineering & DevSecOps Portfolio**. Because all labs, architecture decisions, scripts, Terraform modules, and pipelines represent individual authorship, **external code Pull Requests are not accepted at this time**.
+This project is a **personal AWS hands-on labs repository**. Because all labs, architecture notes, scripts, Terraform modules, and pipelines represent individual work, **external code Pull Requests are not accepted at this time**.
 
 ## How to Engage
 

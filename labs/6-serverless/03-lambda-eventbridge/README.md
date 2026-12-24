@@ -56,7 +56,7 @@ Automação serverless de **FinOps e Governança de Custos**: implementação de
 - **Controles aplicados no lab:**
   - **ABAC no IAM ([src/iam-policy.json](./src/iam-policy.json)):** `ec2:StopInstances` / `ec2:TerminateInstances` são permitidos **exclusivamente** em instâncias que possuam `aws:ResourceTag/AutoShutdown = true`; logs do CloudWatch são restritos ao log group da função.
   - **Guardrails no código ([src/lambda_function.py](./src/lambda_function.py)):** Padrões seguros (`ACTION=stop` não destrutivo e `DRY_RUN=true`) evitam destruição acidental de workloads caso a função seja testada sem configuração prévia.
-  - **Infraestrutura como Código:** Versão endurecida completa com SQS DLQ, criptografia KMS, X-Ray e `reserved_concurrent_executions` disponível em [iac/lambda-eventbridge-finops](../../../iac/lambda-eventbridge-finops/).
+  - **Infraestrutura como Código:** Módulo Terraform de referência com SQS DLQ, criptografia KMS, X-Ray e `reserved_concurrent_executions` disponível em [iac/lambda-eventbridge-finops](../../../iac/lambda-eventbridge-finops/).
 - **Endurecimento para produção (Production Hardening):**
   - Proteger a tag `AutoShutdown` via **SCP (Service Control Policy)** em contas de produção para impedir desligamentos acidentais.
   - Configurar **SQS Dead-Letter Queue (DLQ)** + alarme CloudWatch em `Errors` para garantir visibilidade caso alguma região falhe.

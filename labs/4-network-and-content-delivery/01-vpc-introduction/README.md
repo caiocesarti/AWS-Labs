@@ -73,7 +73,7 @@ Mensageria Assíncrona e Resiliência Distribuída: Neste laboratório, implemen
   - Saída controlada das subnets privadas para a internet via **NAT Gateway** (impedindo conexões de entrada iniciadas externamente).
 - **Endurecimento para produção (Production Hardening):**
   - Habilitar **VPC Flow Logs** criptografados com KMS, bloquear todas as regras do **Default Security Group** e provisionar **Gateway VPC Endpoints** (S3/DynamoDB) para eliminar custos de NAT Gateway.
-  - Para alta disponibilidade real, provisionar **1 NAT Gateway por AZ** — ver módulo Terraform endurecido em [iac/vpc-multi-az](../../../iac/vpc-multi-az/).
+  - Para alta disponibilidade real, provisionar **1 NAT Gateway por AZ** — ver módulo Terraform de referência em [iac/vpc-multi-az](../../../iac/vpc-multi-az/).
 
 ---
 
