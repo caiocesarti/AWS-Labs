@@ -17,7 +17,7 @@ import json
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 LABS_DIR = ROOT / "labs"
@@ -224,7 +224,8 @@ def check_markdown_images_and_links(
 
     # Check Markdown images
     for alt_text, ref in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", text):
-        if not alt_text.strip() and not ref.startswith("https://img.shields.io"):
+        parsed = urlparse(ref)
+        if not alt_text.strip() and parsed.hostname != "img.shields.io":
             report.error(f"[A11Y] Markdown image missing alt text in {rpath}: {ref}")
         if not ref.startswith(("http://", "https://", "#")):
             clean = unquote(ref.split("?")[0].split("#")[0]).lstrip("./")

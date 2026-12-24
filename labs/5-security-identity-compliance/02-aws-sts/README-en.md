@@ -65,7 +65,7 @@ sequenceDiagram
 
 - **Controls implemented in this lab:**
   - Replaces long-lived static keys with short-lived temporary tokens issued by `sts:AssumeRole`.
-  - [src/assume_role.py](./src/assume_role.py) outputs ephemeral `export AWS_*` commands (never persisting tokens to `~/.aws/credentials`), validates session duration (900–43200s), and supports a masked `--format summary` mode.
+  - [src/assume_role.py](./src/assume_role.py) constructs an in-memory `boto3.Session`, validates the assumed identity via `sts:GetCallerIdentity`, and never prints or persists plaintext secrets to `stdout` or `~/.aws/credentials`.
 - **Production Hardening:**
   - Require `sts:ExternalId` (Confused Deputy protection) and `aws:MultiFactorAuthPresent` on cross-account Trust Policies.
   - Target **regional STS endpoints** and prefer **OIDC Federation** in CI/CD pipelines over IAM user keys.
