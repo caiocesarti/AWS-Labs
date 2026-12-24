@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Deterministic DevSecOps & Documentation Governance Validator for AWS-Labs.
 
 Enforces repository standards without external dependencies:
@@ -134,9 +133,10 @@ def check_repo_hygiene(report: AuditReport) -> None:
         if ".git" in path.parts or "node_modules" in path.parts or ".terraform" in path.parts:
             continue
         if path.is_dir():
-            if path.parts[len(ROOT.parts)] in {"labs", "iac"}:
-                if not any(path.iterdir()):
-                    report.error(f"[HYGIENE] Empty directory found: {rel(path)}")
+            if path.parts[len(ROOT.parts)] in {"labs", "iac"} and not any(
+                path.iterdir()
+            ):
+                report.error(f"[HYGIENE] Empty directory found: {rel(path)}")
             continue
 
         ext = path.suffix.lower()
@@ -298,8 +298,12 @@ def check_labs(report: AuditReport) -> tuple[int, int, dict[str, tuple[str, str]
                 )
 
             # Canonical H2 contract
-            pt_h2 = [h.strip() for h in re.findall(r"^##\s+(.+)$", pt_text, re.M)]
-            en_h2 = [h.strip() for h in re.findall(r"^##\s+(.+)$", en_text, re.M)]
+            pt_h2 = [
+                h.strip() for h in re.findall(r"^##\s+(.+)$", pt_text, re.MULTILINE)
+            ]
+            en_h2 = [
+                h.strip() for h in re.findall(r"^##\s+(.+)$", en_text, re.MULTILINE)
+            ]
 
             if pt_h2 != CANONICAL_H2_PT:
                 report.error(

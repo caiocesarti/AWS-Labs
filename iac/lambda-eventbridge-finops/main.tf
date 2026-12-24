@@ -31,6 +31,9 @@ data "aws_region" "current" {}
 
 # ─── KMS Key for Logs, DLQ & Lambda Environment Variables ────────────────────
 data "aws_iam_policy_document" "finops_kms" {
+  # checkov:skip=CKV_AWS_109:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_111:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_356:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
   statement {
     sid       = "EnableAccountRootPermissions"
     effect    = "Allow"
@@ -107,6 +110,8 @@ resource "aws_iam_role" "lambda" {
 }
 
 data "aws_iam_policy_document" "lambda_policy" {
+  # checkov:skip=CKV_AWS_111:DescribeInstances and DescribeRegions require wildcard resource in AWS IAM.
+  # checkov:skip=CKV_AWS_356:DescribeInstances and DescribeRegions do not support resource-level ARNs.
   statement {
     sid    = "CloudWatchLogsScoped"
     effect = "Allow"
@@ -134,8 +139,6 @@ data "aws_iam_policy_document" "lambda_policy" {
     resources = [aws_kms_key.finops.arn]
   }
 
-  # checkov:skip=CKV_AWS_111:DescribeInstances and DescribeRegions require wildcard resource in AWS IAM.
-  # checkov:skip=CKV_AWS_356:DescribeInstances and DescribeRegions do not support resource-level ARNs.
   statement {
     sid    = "ReadOnlyEC2Discovery"
     effect = "Allow"
@@ -173,9 +176,9 @@ data "archive_file" "lambda_zip" {
   output_path = "${path.module}/.build/lambda_function.zip"
 }
 
-# checkov:skip=CKV_AWS_117:Lambda calls public AWS EC2 control-plane APIs and does not access private VPC resources.
-# checkov:skip=CKV_AWS_272:Code signing config requires an external AWS Signer profile provisioned at org level.
 resource "aws_lambda_function" "finops" {
+  # checkov:skip=CKV_AWS_117:Lambda invokes public AWS EC2 control-plane APIs and accesses no private VPC resources.
+  # checkov:skip=CKV_AWS_272:Code signing config requires an external AWS Signer profile provisioned at org level.
   function_name                  = var.function_name
   role                           = aws_iam_role.lambda.arn
   handler                        = "lambda_function.lambda_handler"

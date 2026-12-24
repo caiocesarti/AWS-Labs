@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
@@ -90,7 +90,7 @@ def _create_product(event: dict[str, Any]) -> dict[str, Any]:
         "nome": str(body["nome"]).strip(),
         "preco": preco,
         "quantidade": quantidade,
-        "data_criacao": datetime.now(timezone.utc).isoformat(),
+        "data_criacao": datetime.now(UTC).isoformat(),
     }
 
     try:

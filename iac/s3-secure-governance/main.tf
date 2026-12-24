@@ -34,6 +34,9 @@ locals {
 
 # ─── KMS CMK for S3 Encryption ───────────────────────────────────────────────
 data "aws_iam_policy_document" "s3_kms" {
+  # checkov:skip=CKV_AWS_109:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_111:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_356:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
   statement {
     sid       = "EnableAccountRootPermissions"
     effect    = "Allow"
@@ -60,10 +63,11 @@ resource "aws_kms_alias" "s3" {
 }
 
 # ─── Segregated Server Access Logs Bucket ────────────────────────────────────
-# checkov:skip=CKV_AWS_18:This bucket is the dedicated Server Access Logs destination bucket.
-# checkov:skip=CKV_AWS_144:Single-region lab reference architecture; enable CRR for multi-region DR workloads.
-# checkov:skip=CKV2_AWS_62:Event notifications are not required on the passive access logs sink bucket.
 resource "aws_s3_bucket" "access_logs" {
+  # checkov:skip=CKV_AWS_18:Dedicated Server Access Logs destination bucket (avoids infinite self-logging loop).
+  # checkov:skip=CKV_AWS_144:Single-region lab reference architecture; enable CRR for multi-region DR workloads.
+  # checkov:skip=CKV_AWS_145:AWS S3 Server Access Logging does not support SSE-KMS on target buckets; AES256 is required by AWS.
+  # checkov:skip=CKV2_AWS_62:Event notifications are not required on the passive access logs sink bucket.
   bucket = "${local.resolved_bucket_name}-access-logs"
 }
 
@@ -170,9 +174,9 @@ resource "aws_s3_bucket_policy" "access_logs" {
 }
 
 # ─── Primary Governed Data Bucket ────────────────────────────────────────────
-# checkov:skip=CKV_AWS_144:Single-region lab reference architecture; enable CRR for multi-region DR workloads.
-# checkov:skip=CKV2_AWS_62:Event notifications are covered in the dedicated S3-SNS-SQS lab architecture.
 resource "aws_s3_bucket" "data" {
+  # checkov:skip=CKV_AWS_144:Single-region lab reference architecture; enable CRR for multi-region DR workloads.
+  # checkov:skip=CKV2_AWS_62:Event notifications are covered in the dedicated S3-SNS-SQS lab architecture.
   bucket = local.resolved_bucket_name
 }
 

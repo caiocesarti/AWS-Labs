@@ -25,6 +25,7 @@ provider "aws" {
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 data "aws_availability_zones" "available" {
+  # checkov:skip=CKV_AWS_394:Module deterministically slices only indices 0 and 1 (validated 2-subnet Multi-AZ topology).
   state = "available"
 }
 
@@ -168,6 +169,9 @@ resource "aws_vpc_endpoint" "s3" {
 
 # ─── KMS-Encrypted VPC Flow Logs ─────────────────────────────────────────────
 data "aws_iam_policy_document" "flow_logs_kms" {
+  # checkov:skip=CKV_AWS_109:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_111:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_356:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
   statement {
     sid       = "EnableAccountRootPermissions"
     effect    = "Allow"

@@ -27,6 +27,9 @@ data "aws_region" "current" {}
 
 # ─── KMS CMK with Explicit Key Policy (Admin vs. Usage Separation) ───────────
 data "aws_iam_policy_document" "secrets_kms" {
+  # checkov:skip=CKV_AWS_109:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_111:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
+  # checkov:skip=CKV_AWS_356:AWS KMS Key Policies mandate Resource="*" scoped exclusively to the attached CMK.
   statement {
     sid       = "EnableAccountRootPermissions"
     effect    = "Allow"
